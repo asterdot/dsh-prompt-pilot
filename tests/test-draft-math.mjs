@@ -95,8 +95,9 @@ function harness() {
   const window={__ModuleLoader__:{load:d=>{plugin=d.factory(()=>react)}}};
   const response=b=>({ok:true,json:async()=>b});
   const policy={ok:true,values:{referenceImages:false,referenceFiles:false}};
+  let signal;
   vm.runInNewContext(source,{window,URL,AbortController,fetch:async(url,opts)=>{
-    if(opts?.method==='POST') return new Promise(r=>{answer=()=>r(response(resultBody))});
+    if(opts?.method==='POST') return new Promise(r=>{signal=opts.signal;answer=()=>r(response(resultBody))});
     return response(url.includes('context-status')?{ok:true,hasContext:false}:policy);
   }});
   plugin.apply({effect(){},inject(){},get(){},locale:{bind:()=>x=>x},slots:{inject:(n,f)=>f(),register:(d,c)=>{if(d.name==='conversation.input.right') Seat=c}}});
@@ -110,7 +111,7 @@ function harness() {
     m.unmount=()=>m.slots.forEach(s=>s?.cleanup?.());return m.render();
   }
   const tick=()=>new Promise(r=>setImmediate(r));
-  return {mount,tick,setResult:body=>{resultBody=body},finish:async()=>{await tick();assert.equal(typeof answer,'function');answer();await tick()}};
+  return {mount,tick,get signal(){return signal},setResult:body=>{resultBody=body},finish:async()=>{await tick();assert.equal(typeof answer,'function');answer();await tick()}};
 }
 
 test('composer contains no reference controls and busy state uses a solid stop icon',async()=>{
@@ -157,11 +158,16 @@ test('clearing during enhancement discards late completion without a notice',asy
  assert.equal(a.tree.children.filter(n=>n?.props?.className==='dsh-pp_results').length,0);
 });
 
-test('result uses direct panel and restore keeps the same icon after typing',async()=>{
+test('typing aborts the active POST before any response and discards late writes',async()=>{
+ const h=harness(),a=h.mount('edit-running','one');a.click();await h.tick();assert.equal(h.signal.aborted,false);
+ a.raw='one more';a.rev++;a.render().render();assert.equal(h.signal.aborted,true);assert.equal(a.mode,'idle');
+ await h.finish();a.render().render();assert.equal(a.raw,'one more');assert.equal(a.writes,0);
+});
+test('result stays collapsed and restore keeps the same icon after typing',async()=>{
  const h=harness(),a=h.mount('panel','one');a.click();await h.finish();a.render().render().render();
  const nodes=n=>n&&typeof n==='object'?[n,...(n.children||[]).flatMap(nodes)]:[];
  assert.equal(nodes(a.tree).filter(n=>['details','summary'].includes(n.type)).length,0);
- assert.equal(nodes(a.tree).filter(n=>n.props.className==='dsh-pp_statusFrame').length,1);
+ assert.equal(nodes(a.tree).filter(n=>n.props.className==='dsh-pp_statusFrame').length,0);
  const before=a.tree.children.find(n=>n?.type==='button').children[0].children[0].type;
  a.raw='manual edit';a.rev++;a.render().render();
  const restore=a.tree.children.find(n=>n?.type==='button'&&n.props.className==='dsh-pp_skillCopy');

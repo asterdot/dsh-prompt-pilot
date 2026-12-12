@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 2.2.1
+
+**中文**
+
+- 补齐模型目录依赖，并在目录读取失败时从宿主模型服务加载列表。
+- 输入时立即取消改写。工具栏只显示图标，建议按需展开。
+
+**English**
+
+- Load models through the registered bridge with a host registry fallback.
+- Cancel on edit and keep composer suggestions collapsed until requested.
+
 ## 2.2.0
 
 **中文**
@@ -105,4 +117,3 @@
 - Independent rebuild. In-place rewrites, undo, first-message mode advice and tiered skill suggestions remain. Sending, switching modes and executing skills stay under user control.
 - When a model asks a question instead of rewriting, the host tries to recover a rewrite or retries with classic rules; otherwise it keeps the draft.
 - See the [English guide](README.en.md) for upgrades and data boundaries. Disabling file content does not hide filenames; disabling history does not turn off first-message detection.
-

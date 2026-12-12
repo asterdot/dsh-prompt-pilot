@@ -13,7 +13,7 @@ const settle = () => new Promise(resolve=>setImmediate(resolve));
 
 // Render the registered component, exercising its real effects and event handlers
 // without a desktop profile, network, React installation or live keyboard bridge.
-function panel(replies, catalog=[]) {
+function panel(replies, catalog=[{id:'default',models:[{id:'default'}]}], fallback) {
   let cursor, plugin, Section, dictionary;const hooks={};
   const slots=[], effects=[], calls=[];
   const React={
@@ -23,7 +23,8 @@ function panel(replies, catalog=[]) {
     useCallback(fn){return fn;},
     useEffect(fn,deps){const i=cursor++,old=slots[i];if(!old||deps.some((v,j)=>v!==old.deps[j])){const next=slots[i]={deps};effects.push(()=>{old?.cleanup?.();next.cleanup=fn()})}}
   };
-  vm.runInNewContext(source,{window:{__promptPilotTestHooks:hooks,__ModuleLoader__:{load:d=>{plugin=d.factory(()=>React)}}},AbortController,setInterval:()=>1,clearInterval(){},fetch:async(url,opt)=>{assert.equal(url,'/api/prompt-pilot/settings');calls.push(opt);assert.ok(replies.length);return replies.shift()}});
+  vm.runInNewContext(source,{window:{__promptPilotTestHooks:hooks,__ModuleLoader__:{load:d=>{plugin=d.factory(()=>React)}}},AbortController,setInterval:()=>1,clearInterval(){},fetch:async(url,opt)=>{if(url==='/api/prompt-pilot/settings?scope=models')return fallback();assert.equal(url,'/api/prompt-pilot/settings');calls.push(opt);assert.ok(replies.length);return replies.shift()}});
+  assert.ok(plugin.inject.includes('remote.models'));
   plugin.apply({effect:fn=>{if(fn.name!=='installStyles')fn()},inject(){},get(){},remote:{models:{catalog:async()=>({ok:true,value:{groups:catalog}})}},locale:{register:(_,d)=>{dictionary=d.en},bind:()=>key=>dictionary[key]},slots:{inject:(_,fn)=>fn(),register:(d,c)=>{if(d.name==='settings.section')Section=c}}});
   function render(){cursor=0;const wrapper=Section({});const tree=wrapper.type(wrapper.props);effects.splice(0).forEach(fn=>fn());return tree;}
   function nodes(tree){return typeof tree==='object'&&tree!==null?[tree,...tree.children.flatMap(nodes)]:[];}
@@ -91,6 +92,14 @@ test('Escape cancels recording without submitting a preference or changing the b
  const p=panel([ok(defaults)]);p.render();await settle();p.find(p.render(),'button','Record binding').props.onClick();let prevented=false;
  p.find(p.render(),'button','Press a combination, or Esc to cancel').props.onKeyDown({code:'Escape',preventDefault(){prevented=true},stopPropagation(){}});
  assert.equal(prevented,true);assert.ok(p.find(p.render(),'button','Record binding'));assert.equal(p.calls.length,1);
+});
+
+test('empty catalog falls back to host provider groups, excluding unavailable providers',async()=>{
+ const {handleSettings}=await import('../host/settings.js');
+ const llm={listProviders:()=>[{id:'down'},{id:'local'}],listModels:async id=>{if(id==='down')throw Error('offline');return [{id:'m4',name:'Local M4',extra:'internal'}]}};
+ const p=panel([ok(defaults)],[],()=>handleSettings({get:k=>k==='llm'?llm:null},{},new Request('http://localhost/api/prompt-pilot/settings?scope=models')));
+ p.render();await settle();const view=p.render();
+ assert.equal(p.find(view,'option','Local M4')?.props.value,JSON.stringify(['local','m4']));
 });
 
 test('DSH 0.3 models.catalog provides selectable routes',async()=>{

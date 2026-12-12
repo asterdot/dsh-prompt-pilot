@@ -177,6 +177,9 @@ window.__ModuleLoader__.load({
       '@media (max-width:560px){.dsh-pp-row{gap:8px}.dsh-pp-rail:has(select){margin-left:0;width:100%}.dsh-pp-selectWrap,.dsh-pp-select{width:100%;min-width:0}.dsh-pp-btn,.dsh-pp-countInput,.dsh-pp-select{height:34px;font-size:16px}.dsh-pp-countInput{width:64px}.dsh-pp-sub{margin-left:8px;padding-left:10px}.dsh-pp_statusFrame{right:-4px;width:min(320px,calc(100vw - 16px))}.dsh-pp-meta{margin-left:0}}',
       '@media (prefers-reduced-motion:reduce){.dsh-pp_plane.is-busy,.dsh-pp-skeletonRow,.dsh-pp-statusLine[data-state="saving"]::before{animation:none!important}.dsh-pp_button,.dsh-pp-btn,.dsh-pp-switchTrack,.dsh-pp-switchTrack::after,.dsh-pp-noteChevron{transition:none!important}}',
       '@container (max-width:490px){.dsh-pp-rail:has(select),.dsh-pp-selectWrap,.dsh-pp-select{width:100%}.dsh-pp-settingsHead,.dsh-pp-rail{flex-wrap:wrap}.dsh-pp-sub{margin-left:6px;padding-left:10px}}',
+      '.dsh-pp_root .dsh-pp_button,.dsh-pp_root > .dsh-pp_skillCopy{box-sizing:border-box;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}',
+      '.dsh-pp_root .dsh-pp_button svg{width:16px;height:16px}',
+      '.dsh-pp_root .dsh-pp_results{position:absolute;right:0;top:0}',
     ].join('\n');
 
     // The stylesheet is installed once per document, but it must also exist
@@ -303,6 +306,7 @@ window.__ModuleLoader__.load({
       "prefs.confirmYes": "还原",
       "prefs.confirmNo": "取消",
       "prefs.dismiss": "关闭提示",
+      "prefs.details": "查看改写建议",
       "prefs.latest": "最新",
       "prefs.group.rewrite": "改写",
       "prefs.group.sources": "参考来源",
@@ -398,6 +402,7 @@ window.__ModuleLoader__.load({
       "prefs.confirmYes": "Restore",
       "prefs.confirmNo": "Cancel",
       "prefs.dismiss": "Dismiss",
+      "prefs.details": "Show rewrite suggestions",
       "prefs.latest": "Latest",
       "prefs.group.rewrite": "Rewrite",
       "prefs.group.sources": "Sources",
@@ -567,9 +572,9 @@ window.__ModuleLoader__.load({
       return [];
     };
 
-    const readComposerPolicy = async () => {
+    const readComposerPolicy = async (signal) => {
       try {
-        const response = await fetch('/api/prompt-pilot/settings?scope=composer', { credentials: 'same-origin', cache: 'no-store' });
+        const response = await fetch('/api/prompt-pilot/settings?scope=composer', { credentials: 'same-origin', cache: 'no-store', signal });
         if (!response.ok) return null;
         const body = await response.json();
         return body?.ok === true ? body : null;
@@ -860,7 +865,7 @@ window.__ModuleLoader__.load({
       const occurrences = Array.isArray(input?.occurrences) ? input.occurrences : [];
 
       const [, bump] = useState(0);
-      const [dismissed, setDismissed] = useState(false);
+      const [dismissed, setDismissed] = useState(true);
       useEffect(() => taskStore.subscribe(() => bump((value) => value + 1)), []);
       const task = taskStore.ensure(sessionId);
       const busy = task.phase === 'running';
@@ -869,8 +874,7 @@ window.__ModuleLoader__.load({
       const announce = task.announce;
       const restore = task.restore;
       const contextAware = task.contextAware === true;
-      // A dismissed panel stays dismissed only until the next outcome arrives.
-      useEffect(() => { setDismissed(false); }, [sessionId, restore, task.result, notice, failure]);
+      useEffect(() => { setDismissed(true); }, [sessionId, draftRev, draft, busy]);
 
       // Composer policy and context status are polled as a pair: both come from
       // the host, both only matter between runs, and one fetch each keeps the
@@ -926,6 +930,13 @@ window.__ModuleLoader__.load({
 
       // A new mount can have a different local revision for the same draft.
       const mount = useRef({});
+      const running = task.controller;
+      useEffect(() => {
+        if (!running || task.controller !== running) return;
+        if (task.origin === draft && (task.originMount !== mount.current || task.originRev === draftRev)) return;
+        running.abort();
+        taskStore.patch(sessionId, {phase:'idle', controller:null, result:null, notice:null, failure:null, announce:null});
+      }, [sessionId, running, draft, draftRev]);
       useEffect(() => {
         taskStore.setActiveSession(sessionId);
         return () => { if (taskStore.isActive(sessionId)) taskStore.setActiveSession(null); };
@@ -1001,11 +1012,11 @@ window.__ModuleLoader__.load({
         }
         const originRev = latestRev.current; const originOccurrences = occurrencesRef.current.slice();
         const controller = new AbortController();
-        taskStore.patch(sessionId, { phase: 'running', failure: null, notice: null, announce: null, origin: before, originRev, controller });
+        taskStore.patch(sessionId, { phase: 'running', failure: null, notice: null, announce: null, origin: before, originRev, originMount:mount.current, controller });
         (async () => {
           try {
             const conversation = conversationResolver();
-            const live = attachmentIds?.length ? await readComposerPolicy() : null;
+            const live = attachmentIds?.length ? await readComposerPolicy(controller.signal) : null;
             controller.signal.throwIfAborted();
             const [imageResult, fileResult] = await Promise.all([
               readComposerImages(conversation, inputActions, attachmentIds, { ...live?.imageLimits, maxImagesPerMessage:Math.min(limitOr(live?.imageLimits?.maxImagesPerMessage,4),limitOr(live?.values?.composerImageCount,2)), referenceImages: (live?.values?.composerImages ?? live?.values?.referenceImages) === true }),
@@ -1148,6 +1159,8 @@ window.__ModuleLoader__.load({
         className: 'dsh-pp_root dsh-pp-scope',
         'data-prompt-pilot': '1',
         'data-prompt-pilot-surface': 'composer',
+        onKeyDown: e => { if(e.key==='Escape') setDismissed(true); },
+        onBlur: e => { if(!e.currentTarget.contains(e.relatedTarget)) setDismissed(true); },
         'data-context': showContextMark ? 'true' : 'false',
         'data-notice': failure !== null || notice !== null ? 'true' : 'false',
       },
@@ -1165,13 +1178,12 @@ window.__ModuleLoader__.load({
       h('span', { className: 'dsh-pp_plane' + (busy ? ' is-busy' : '') },
         busy ? h(Icon, { size:16 }, h('rect',{x:6,y:6,width:12,height:12,rx:2,fill:'currentColor',stroke:'none'})) : canUndo ? h(UndoIcon, { size: 16 }) : failure !== null ? h(RetryIcon, { size: 16 }) : h(PilotIcon, { size: 16 }),
       ),
-      h('span',null,busy ? t('prefs.running') : t('shortcut.run')),
       ),
-      restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {type:'button',className:'dsh-pp_skillCopy',onClick:()=>{
+      restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {type:'button',className:'dsh-pp_skillCopy',title:t('label.undo'),'aria-label':t('label.undo'),onClick:()=>{
         if (taskStore.ensure(sessionId).restore !== restore) return;
         const done=replaceDraft(restore.text,draft,draftRev,restore.inverse);
         taskStore.patch(sessionId,done.ok ? {restore:null,notice:null,failure:null} : {failure:t('state.refused')});
-      }},h(UndoIcon,{size:16}),t('label.undo')) : null,
+      }},h(UndoIcon,{size:16})) : null,
 
       (() => {
         const validRestore = !busy && restore !== null && ((restore.pending === true && restore.pendingDraft === draft) || (restore.pending !== true && restore.produced === draft && restore.adviceRev === draftRev));
@@ -1179,7 +1191,8 @@ window.__ModuleLoader__.load({
         const skillAdvice = validRestore ? restore.skillAdvice : null;
         const visibleSkillAdvice = skillAdvice ?? {likely:[],possible:[]};
         const message = failure !== null ? failure : (notice !== null && !busy ? notice : null);
-        if (dismissed || (!validRestore && message === null)) return null;
+        if (!advice && !visibleSkillAdvice.likely.length && !visibleSkillAdvice.possible.length && !failure) return null;
+        if (dismissed) return h('button',{type:'button',className:'dsh-pp_skillCopy','aria-label':message||t('prefs.details'),title:message||t('prefs.details'),onClick:()=>setDismissed(false)},'…');
         return h('div',{className:'dsh-pp_results'},h('div', { className: 'dsh-pp_statusFrame', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : 'status' },
           h('button',{type:'button',className:'dsh-pp_panelClose','aria-label':t('prefs.dismiss'),title:t('prefs.dismiss'),onClick:()=>setDismissed(true)},'\u00D7'),
           advice !== null ? h(ModeStatus, { mode: advice.mode, reason: advice.reason, t }) : null,
@@ -1187,7 +1200,7 @@ window.__ModuleLoader__.load({
           message !== null ? h('span', { className: 'dsh-pp_notice', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : undefined, title: message }, message) : null,
         ));
       })(),
-      h('span', { className: 'dsh-pp_sr', role: 'status', 'aria-live': 'polite' }, status),
+      h('span', { className: 'dsh-pp-sr', role: 'status', 'aria-live': 'polite' }, status),
       );
     }
 
@@ -1387,7 +1400,20 @@ window.__ModuleLoader__.load({
         const ctl = new AbortController(); life.current = ctl;
         setIssue(null); report(''); setModels(null);
         preferencesRequest(ctl.signal).then(x=>{if(!ctl.signal.aborted)setData(x)},err=>{if(!ctl.signal.aborted)setIssue({message:err.message})});
-        Promise.resolve().then(()=>getRemote().catalog()).then(x=>{if(!ctl.signal.aborted)setModels(x?.ok ? x.value?.groups ?? [] : false)},()=>{if(!ctl.signal.aborted)setModels(false)});
+        (async () => {
+          let groups;
+          try {
+            const response = await getRemote().catalog();
+            if (response?.ok) groups = response.value?.groups;
+          } catch { /* Some clients have no usable models bridge. */ }
+          if (!ctl.signal.aborted && !groups?.length) {
+            try {
+              const response = await fetch('/api/prompt-pilot/settings?scope=models',{signal:ctl.signal,credentials:'same-origin'});
+              if (response.ok) groups = (await response.json()).groups;
+            } catch { /* Offer a retry without changing the selected route. */ }
+          }
+          if (!ctl.signal.aborted) setModels(Array.isArray(groups) && groups.length ? groups : false);
+        })();
         return ()=>ctl.abort();
       },[attempt]);
       async function save(patch) {
@@ -1511,7 +1537,7 @@ window.__ModuleLoader__.load({
       // the mounting surfaces. shortcuts is deliberately absent from this list:
       // Cordis activates a plugin only when every injected service exists, and
       // a missing keyboard bridge must not take the composer button down with it.
-      inject: ['slots', 'locale', 'remote'],
+      inject: ['slots', 'locale', 'remote', 'remote.models'],
       apply(ctx) {
         ctx.effect(installStyles, 'dsh-prompt-pilot: styles');
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH_DICT, en: EN_DICT }), 'dsh-prompt-pilot: dictionaries');
@@ -1627,8 +1653,6 @@ window.__ModuleLoader__.load({
     };
   },
 });
-
-
 
 
 

@@ -152,6 +152,17 @@ export async function handleSettings(ctx, config, request) {
   const url = new URL(request.url);
   const namespace = settingsNamespace(ctx);
   if (request.method === 'GET') {
+    if (url.searchParams.get('scope') === 'models') {
+      const llm = ctx.get?.('llm');
+      if (!llm) return Response.json({ok:false, groups:[]});
+      const groups = await Promise.all(llm.listProviders().map(async ({id,name}) => {
+        try {
+          const models = await llm.listModels(id);
+          return {id,name,models:models.map(({id,name}) => ({id,name}))};
+        } catch { return null; }
+      }));
+      return Response.json({ok:true, groups:groups.filter(group=>group?.models.length)}, {headers:{'cache-control':'no-store'}});
+    }
     const values = readPreferences(ctx, namespace, config);
     let imageLimits;
     try {
