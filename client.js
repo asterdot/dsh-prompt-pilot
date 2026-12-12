@@ -177,6 +177,8 @@ window.__ModuleLoader__.load({
       '.dsh-pp_root[data-prompt-pilot] > button{appearance:none;box-sizing:border-box;width:28px;min-width:28px;max-width:28px;height:28px;min-height:28px;max-height:28px;padding:0;margin:0;display:inline-grid;place-items:center;line-height:0;gap:0;flex:none}',
       '.dsh-pp_root > button svg{width:16px;height:16px;display:block;margin:0;padding:0}',
       '.dsh-pp_root .dsh-pp_results{position:absolute;right:0;top:0}',
+      '.dsh-pp-tip[popover]{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);padding:6px 10px;border:0;border-radius:7px;background:var(--pp-text);color:var(--pp-bg);box-shadow:0 3px 10px rgb(0 0 0 / 14%);font:500 12px/18px system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;user-select:none}',
+      '.dsh-pp-tip:not(:popover-open){display:none}',
     ].join('\n');
 
     // The stylesheet is installed once per document, but it must also exist
@@ -236,6 +238,10 @@ window.__ModuleLoader__.load({
       'context.images': '历史图片内容',
       'context.files': '历史文件内容',
       'shortcut.run': '增强提示词',
+      'tip.idle': '润色提示词',
+      'tip.busy': '停止润色',
+      'tip.undo': '恢复原稿',
+      'tip.error': '重新润色',
       'state.refused': '输入框没有接受替换，草稿保持不变。',
       'state.deferred': '消息正在发送，改写结果已保留，输入框空闲后自动写入。',
       'state.failed': '增强失败，草稿保持不变。',
@@ -332,6 +338,10 @@ window.__ModuleLoader__.load({
       'context.images': 'Historical image content',
       'context.files': 'Historical file content',
       'shortcut.run': 'Enhance prompt',
+      'tip.idle': 'Polish prompt',
+      'tip.busy': 'Stop polishing',
+      'tip.undo': 'Restore draft',
+      'tip.error': 'Retry polishing',
       'state.refused': 'The composer refused the replacement; the draft is unchanged.',
       'state.deferred': 'A message is in flight; the rewrite is kept and lands once the composer is idle.',
       'state.failed': 'Enhancement failed; the draft is unchanged.',
@@ -856,6 +866,42 @@ window.__ModuleLoader__.load({
      * there is something to act on.
      */
     function EnhanceControl({ sessionId, useInput, inputActions, t, useSession }) {
+      const tipRef = useRef(null);
+      const tipCleanup = useRef(null);
+      const hideTip = () => tipCleanup.current?.();
+      const showTip = event => {
+        const button = event.currentTarget, tip = tipRef.current;
+        if (event.pointerType === 'touch' || !tip?.showPopover || !tip.isConnected) return;
+        hideTip();
+        const view = button.ownerDocument.defaultView;
+        tip.textContent = button.dataset.tip;
+        // The top layer escapes the composer's clipping and transformed ancestors.
+        tip.showPopover();
+        const rect = button.getBoundingClientRect();
+        const {width,height} = tip.getBoundingClientRect();
+        const left = rect.left + (rect.width - width) / 2;
+        const top = rect.bottom + 7 + height <= view.innerHeight - 6 ? rect.bottom + 7 : rect.top - height - 7;
+        tip.style.left = Math.round(Math.max(8, Math.min(left, view.innerWidth - width - 8))) + 'px';
+        tip.style.top = Math.round(Math.max(6, top)) + 'px';
+        const escape = e => { if (e.key === 'Escape') hideTip(); };
+        view.addEventListener('keydown', escape, true);
+        view.addEventListener('scroll', hideTip, true);
+        view.addEventListener('resize', hideTip);
+        view.addEventListener('blur', hideTip);
+        tipCleanup.current = () => {
+          tipCleanup.current = null;
+          view.removeEventListener('keydown', escape, true);
+          view.removeEventListener('scroll', hideTip, true);
+          view.removeEventListener('resize', hideTip);
+          view.removeEventListener('blur', hideTip);
+          if (tip.isConnected) tip.hidePopover();
+        };
+      };
+      const tipProps = label => ({
+        'data-tip':label, 'aria-label':label, onPointerEnter:showTip, onPointerLeave:hideTip,
+        onPointerDown:hideTip, onBlur:hideTip, onKeyDown:hideTip,
+        onFocus:e => { if (e.currentTarget.matches(':focus-visible')) showTip(e); },
+      });
       const firstDraft = useSession((state) => state?.blank === true && state?.promptAttempted !== true && state?.running !== true && state?.subagent !== true);
       const input = useInput((state) => state);
       const draft = typeof input?.draft === 'string' ? input.draft : '';
@@ -869,6 +915,7 @@ window.__ModuleLoader__.load({
       useEffect(() => taskStore.subscribe(() => bump((value) => value + 1)), []);
       const task = taskStore.ensure(sessionId);
       const busy = task.phase === 'running';
+      useEffect(() => hideTip, [sessionId, draftRev, busy, task.failure]);
       const failure = task.failure;
       const notice = task.notice;
       const announce = task.announce;
@@ -1167,8 +1214,7 @@ window.__ModuleLoader__.load({
       h('button', {
         type: 'button',
         className: 'dsh-pp_button',
-        title,
-        'aria-label': title,
+        ...tipProps(t('tip.' + mode)),
         'aria-busy': busy,
         'data-busy': busy,
         'data-state': mode,
@@ -1179,7 +1225,8 @@ window.__ModuleLoader__.load({
         busy ? h(Icon, { size:16 }, h('rect',{x:6,y:6,width:12,height:12,rx:2,fill:'currentColor',stroke:'none'})) : canUndo ? h(UndoIcon, { size: 16 }) : failure !== null ? h(RetryIcon, { size: 16 }) : h(PilotIcon, { size: 16 }),
       ),
       ),
-      restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {type:'button',className:'dsh-pp_skillCopy',title:t('label.undo'),'aria-label':t('label.undo'),onClick:()=>{
+      h('span',{ref:tipRef,popover:'manual',className:'dsh-pp-tip',role:'tooltip','aria-hidden':'true'}),
+      restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {type:'button',className:'dsh-pp_skillCopy',...tipProps(t('tip.undo')),onClick:()=>{
         if (taskStore.ensure(sessionId).restore !== restore) return;
         const done=replaceDraft(restore.text,draft,draftRev,restore.inverse);
         taskStore.patch(sessionId,done.ok ? {restore:null,notice:null,failure:null} : {failure:t('state.refused')});
@@ -1192,7 +1239,7 @@ window.__ModuleLoader__.load({
         const visibleSkillAdvice = skillAdvice ?? {likely:[],possible:[]};
         const message = failure !== null ? failure : (notice !== null && !busy ? notice : null);
         if (!advice && !visibleSkillAdvice.likely.length && !visibleSkillAdvice.possible.length && !failure) return null;
-        if (dismissed) return h('button',{type:'button',className:'dsh-pp_skillCopy','aria-label':message||t('prefs.details'),title:message||t('prefs.details'),onClick:()=>setDismissed(false)},'…');
+        if (dismissed) return h('button',{type:'button',className:'dsh-pp_skillCopy',...tipProps(t('prefs.details')),onClick:()=>setDismissed(false)},'…');
         return h('div',{className:'dsh-pp_results'},h('div', { className: 'dsh-pp_statusFrame', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : 'status' },
           h('button',{type:'button',className:'dsh-pp_panelClose','aria-label':t('prefs.dismiss'),title:t('prefs.dismiss'),onClick:()=>setDismissed(true)},'\u00D7'),
           advice !== null ? h(ModeStatus, { mode: advice.mode, reason: advice.reason, t }) : null,
@@ -1653,6 +1700,5 @@ window.__ModuleLoader__.load({
     };
   },
 });
-
 
 

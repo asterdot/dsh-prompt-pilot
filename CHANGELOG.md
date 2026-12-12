@@ -1,5 +1,15 @@
 # 变更记录 · Changelog
 
+## 2.2.3
+
+**中文**
+
+- 鼠标移入或键盘聚焦时立即显示简短的操作提示，按 Esc 可关闭。
+
+**English**
+
+- Show compact action hints immediately on hover or keyboard focus. Press Escape to dismiss.
+
 ## 2.2.2
 
 **中文**
