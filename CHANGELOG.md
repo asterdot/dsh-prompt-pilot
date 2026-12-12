@@ -1,5 +1,15 @@
 # 变更记录 · Changelog
 
+## 2.2.2
+
+**中文**
+
+- 改写图标换为竖直笔尖，统一各状态的对齐方式，停止按钮不再缩放。
+
+**English**
+
+- Center all composer icons, use an upright nib and keep the stop mark stationary.
+
 ## 2.2.1
 
 **中文**

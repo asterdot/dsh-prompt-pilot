@@ -30,16 +30,15 @@ window.__ModuleLoader__.load({
         ...rest,
       }, children);
 
-    /** The resting seat: a paper plane pointing up-right. */
+    /** Centered pen nib, with a short writing line. */
     const PilotIcon = (props) => h(Icon, props,
-      h('path', { d: 'M21 3 L10.6 13.4' }),
-      h('path', { d: 'M21 3 L14.2 21 L10.6 13.4 L3 9.8 Z' }),
+      h('path', { d: 'M7 3h10l2 6-7 9-7-9zM12 10v8M5 21h14' }),
+      h('circle', { cx:12, cy:8.5, r:1.5 }),
     );
 
     /** Undo: an arrow curling back left. */
     const UndoIcon = (props) => h(Icon, props,
-      h('path', { d: 'M9 14 L4 9 L9 4' }),
-      h('path', { d: 'M4 9 h9.5 a6.5 6.5 0 0 1 0 13 h-4' }),
+      h('path', { d: 'M8 4 3 9l5 5M3 9h12.5a5.5 5.5 0 0 1 0 11H9' }),
     );
 
     /** Retry: a circular arrow, drawn clockwise. */
@@ -76,9 +75,7 @@ window.__ModuleLoader__.load({
       '.dsh-pp_button[data-state="error"]{color:var(--pp-danger)}',
       '.dsh-pp_button[data-busy="true"]{background:var(--dsw-alias-brand-primary,#315fca);color:#fff;border-color:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}',
       '.dsh-pp_button[data-context="true"]::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--pp-brand);pointer-events:none}',
-      '.dsh-pp_plane{display:block;flex:0 0 auto}',
-      '.dsh-pp_plane.is-busy{animation:dsh-pp-pulse .9s ease-in-out infinite}',
-      '@keyframes dsh-pp-pulse{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}',
+      '.dsh-pp_root .dsh-pp_plane{display:grid;place-items:center;flex:none;width:16px;height:16px;line-height:0;margin:0;padding:0}',
       '.dsh-pp_skillCopy{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:var(--pp-r2);background:transparent;color:var(--pp-brand);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .15s ease}',
       '.dsh-pp_skillCopy:hover{background:var(--pp-fill)}',
 
@@ -177,8 +174,8 @@ window.__ModuleLoader__.load({
       '@media (max-width:560px){.dsh-pp-row{gap:8px}.dsh-pp-rail:has(select){margin-left:0;width:100%}.dsh-pp-selectWrap,.dsh-pp-select{width:100%;min-width:0}.dsh-pp-btn,.dsh-pp-countInput,.dsh-pp-select{height:34px;font-size:16px}.dsh-pp-countInput{width:64px}.dsh-pp-sub{margin-left:8px;padding-left:10px}.dsh-pp_statusFrame{right:-4px;width:min(320px,calc(100vw - 16px))}.dsh-pp-meta{margin-left:0}}',
       '@media (prefers-reduced-motion:reduce){.dsh-pp_plane.is-busy,.dsh-pp-skeletonRow,.dsh-pp-statusLine[data-state="saving"]::before{animation:none!important}.dsh-pp_button,.dsh-pp-btn,.dsh-pp-switchTrack,.dsh-pp-switchTrack::after,.dsh-pp-noteChevron{transition:none!important}}',
       '@container (max-width:490px){.dsh-pp-rail:has(select),.dsh-pp-selectWrap,.dsh-pp-select{width:100%}.dsh-pp-settingsHead,.dsh-pp-rail{flex-wrap:wrap}.dsh-pp-sub{margin-left:6px;padding-left:10px}}',
-      '.dsh-pp_root .dsh-pp_button,.dsh-pp_root > .dsh-pp_skillCopy{box-sizing:border-box;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}',
-      '.dsh-pp_root .dsh-pp_button svg{width:16px;height:16px}',
+      '.dsh-pp_root[data-prompt-pilot] > button{appearance:none;box-sizing:border-box;width:28px;min-width:28px;max-width:28px;height:28px;min-height:28px;max-height:28px;padding:0;margin:0;display:inline-grid;place-items:center;line-height:0;gap:0;flex:none}',
+      '.dsh-pp_root > button svg{width:16px;height:16px;display:block;margin:0;padding:0}',
       '.dsh-pp_root .dsh-pp_results{position:absolute;right:0;top:0}',
     ].join('\n');
 
@@ -190,7 +187,10 @@ window.__ModuleLoader__.load({
     const ensureStyles = () => {
       if (typeof document === 'undefined' || !document.head || typeof document.createElement !== 'function') return null;
       const existing = document.querySelector('style[data-prompt-pilot]');
-      if (existing) return existing;
+      if (existing) {
+        if (existing.textContent !== CSS) existing.textContent = CSS;
+        return existing;
+      }
       const tag = document.createElement('style');
       tag.dataset.promptPilot = '1';
       tag.textContent = CSS;
@@ -1175,7 +1175,7 @@ window.__ModuleLoader__.load({
         onMouseDown: (event) => event.preventDefault(),
         onClick: busy ? () => run() : canUndo ? () => undo() : () => run(),
       },
-      h('span', { className: 'dsh-pp_plane' + (busy ? ' is-busy' : '') },
+      h('span', { className: 'dsh-pp_plane' },
         busy ? h(Icon, { size:16 }, h('rect',{x:6,y:6,width:12,height:12,rx:2,fill:'currentColor',stroke:'none'})) : canUndo ? h(UndoIcon, { size: 16 }) : failure !== null ? h(RetryIcon, { size: 16 }) : h(PilotIcon, { size: 16 }),
       ),
       ),
@@ -1653,8 +1653,6 @@ window.__ModuleLoader__.load({
     };
   },
 });
-
-
 
 
 
