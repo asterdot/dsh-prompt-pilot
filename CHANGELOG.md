@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 2.2.0
+
+**中文**
+
+- 适配 DSH 0.3 的模型列表，修复无法选择改写模型的问题。
+- 重做改写设置、输入框按钮、快捷键确认和浮层，让附件数量与开关同排显示。
+
+**English**
+
+- Load rewrite models from the DSH 0.3 models catalog.
+- Refresh settings, composer controls, shortcut confirmation and overlays.
+
 ## 2.1.5
 
 **中文**

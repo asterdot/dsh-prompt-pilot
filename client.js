@@ -60,133 +60,153 @@ window.__ModuleLoader__.load({
 
     // Palette rides the host's design tokens with muted fallbacks, so the seat
     // matches light and dark themes without shipping its own theme logic.
-    const CSS = [
-      '.dsh-pp_root{display:inline-flex;align-items:center;position:relative;margin-left:2px}',
-      '.dsh-pp_button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:none;border-radius:8px;background:transparent;color:var(--dsw-alias-text-secondary,inherit);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .1s ease;padding:0}',
-      '.dsh-pp_button:hover{background:var(--dsw-alias-fill-secondary,rgba(127,127,127,.14));color:var(--dsw-alias-text-primary,inherit)}',
-      '.dsh-pp_button:active{transform:scale(.94)}',
-      '.dsh-pp_button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4176e6);outline-offset:1px}',
-      '.dsh-pp_button[data-busy="true"]{color:var(--dsw-alias-brand-primary,#4176e6)}',
-      '.dsh-pp_button[data-state="undo"]{color:var(--dsw-alias-brand-primary,#4176e6)}',
-      '.dsh-pp_button[data-state="error"]{color:var(--dsw-alias-status-danger,#d5484d)}',
-      '.dsh-pp_button[data-context="true"]::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-brand-primary,#4176e6);pointer-events:none}',
-      '.dsh-pp_plane{display:block}',
-      '.dsh-pp_plane.is-busy{animation:dsh-pp-fly 1.1s ease-in-out infinite}',
-      '@keyframes dsh-pp-fly{0%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(1.5px,-1.5px) rotate(6deg)}50%{transform:translate(0,-2.5px) rotate(0deg)}75%{transform:translate(-1.5px,-1.5px) rotate(-6deg)}100%{transform:translate(0,0) rotate(0deg)}}',
-      '@media (prefers-reduced-motion:reduce){.dsh-pp_plane.is-busy{animation:none!important}.dsh-pp_button,.dsh-pp_skillCopy{transition:none!important}}',
-      '.dsh-pp_sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
-      '.dsh-pp_statusFrame{color-scheme:light dark;position:absolute;bottom:calc(100% + 8px);right:0;width:320px;max-width:78vw;padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-secondary,#c6cbd3);background:var(--dsw-alias-background-secondary,#ffffff);color:var(--dsw-alias-text-primary,#20242b);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12px;line-height:1.55;display:flex;flex-direction:column;gap:6px;z-index:30;backdrop-filter:blur(10px)}',
-      '@media (prefers-color-scheme:dark){.dsh-pp_statusFrame{border-color:var(--dsw-alias-border-secondary,#454b55);background:var(--dsw-alias-background-secondary,#20242b);color:var(--dsw-alias-text-primary,#f1f3f6)}}',
-      '.dsh-pp_statusFrame[data-tone="error"]{border-color:var(--dsw-alias-status-danger,#d5484d)}',
-      '.dsh-pp_notice{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+        const CSS = [
+      // ---- tokens -------------------------------------------------------
+      '.dsh-pp-scope{--pp-text:var(--dsw-alias-label-primary,#1f2329);--pp-text2:var(--dsw-alias-label-secondary,#5d6672);--pp-border:var(--dsw-alias-border-l1,rgba(127,127,127,.2));--pp-border2:var(--dsw-alias-border-l2,rgba(127,127,127,.32));--pp-fill:var(--dsw-alias-fill-secondary,rgba(127,127,127,.1));--pp-fill2:var(--dsw-alias-fill-tertiary,rgba(127,127,127,.18));--pp-bg:var(--dsw-alias-bg-overlay,#fff);--pp-bg2:var(--dsw-alias-bg-base,#f6f7f9);--pp-brand:var(--dsw-alias-brand-primary,#4176e6);--pp-brand-soft:rgba(65,118,230,.14);--pp-danger:var(--dsw-alias-state-error-primary,#d5484d);--pp-ok:var(--dsw-alias-state-success-primary,#2f9e6d);--pp-r:8px;--pp-r2:6px}',
+      '@media (prefers-color-scheme:dark){.dsh-pp-scope{--pp-text:var(--dsw-alias-label-primary,#e8eaee);--pp-text2:var(--dsw-alias-label-secondary,#a0a8b4);--pp-border:var(--dsw-alias-border-l1,rgba(255,255,255,.14));--pp-border2:var(--dsw-alias-border-l2,rgba(255,255,255,.24));--pp-fill:var(--dsw-alias-fill-secondary,rgba(255,255,255,.08));--pp-fill2:var(--dsw-alias-fill-tertiary,rgba(255,255,255,.16));--pp-bg:var(--dsw-alias-bg-overlay,#1e2126);--pp-bg2:var(--dsw-alias-bg-base,#16181c);--pp-brand-soft:rgba(65,118,230,.22)}}',
+      '.dsh-pp-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
+
+      // ---- composer seat ------------------------------------------------
+      '.dsh-pp_root{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:2px;max-width:100%;min-width:0;font-size:12px;color:var(--pp-text)}',
+      '.dsh-pp_button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;height:28px;padding:0 9px 0 7px;border:1px solid transparent;border-radius:var(--pp-r);background:transparent;color:var(--pp-text2);font:inherit;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .1s ease}',
+      '.dsh-pp_button:hover{background:var(--pp-fill);color:var(--pp-text)}',
+      '.dsh-pp_button:active{transform:scale(.97)}',
+      '.dsh-pp_button:focus-visible,.dsh-pp_skillCopy:focus-visible,.dsh-pp_copyBtn:focus-visible,.dsh-pp_panelClose:focus-visible,.dsh-pp-btn:focus-visible{outline:2px solid var(--pp-brand);outline-offset:1px}',
+      '.dsh-pp_button[data-state="undo"]{color:var(--pp-brand)}',
+      '.dsh-pp_button[data-state="error"]{color:var(--pp-danger)}',
+      '.dsh-pp_button[data-busy="true"]{background:var(--dsw-alias-brand-primary,#315fca);color:#fff;border-color:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}',
+      '.dsh-pp_button[data-context="true"]::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--pp-brand);pointer-events:none}',
+      '.dsh-pp_plane{display:block;flex:0 0 auto}',
+      '.dsh-pp_plane.is-busy{animation:dsh-pp-pulse .9s ease-in-out infinite}',
+      '@keyframes dsh-pp-pulse{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}',
+      '.dsh-pp_skillCopy{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:var(--pp-r2);background:transparent;color:var(--pp-brand);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .15s ease}',
+      '.dsh-pp_skillCopy:hover{background:var(--pp-fill)}',
+
+      // ---- composer floating panel --------------------------------------
+      '.dsh-pp_results{position:static;min-width:0;max-width:100%}',
+      '.dsh-pp_statusFrame{color-scheme:light dark;position:absolute;bottom:calc(100% + 10px);right:0;z-index:40;box-sizing:border-box;width:min(320px,calc(100vw - 24px));max-height:min(60vh,420px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 30px 10px 12px;border:1px solid var(--pp-border2);border-radius:10px;background:var(--pp-bg);color:var(--pp-text);box-shadow:0 10px 30px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08);font-size:12px;line-height:1.55}',
+      '.dsh-pp_statusFrame::after{content:"";position:absolute;right:14px;bottom:-5px;width:9px;height:9px;background:inherit;border-right:1px solid var(--pp-border2);border-bottom:1px solid var(--pp-border2);transform:rotate(45deg)}',
+      '.dsh-pp_statusFrame[data-tone="error"]{border-color:var(--pp-danger)}',
+      '.dsh-pp_panelClose{position:absolute;top:6px;right:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--pp-r2);background:transparent;color:var(--pp-text2);font-size:15px;line-height:1;cursor:pointer}',
+      '.dsh-pp_panelClose:hover{background:var(--pp-fill);color:var(--pp-text)}',
+      '.dsh-pp_notice{display:block;overflow-wrap:anywhere}',
+      '.dsh-pp_notice[data-tone="error"]{color:var(--pp-danger)}',
       '.dsh-pp_modeLine,.dsh-pp_skillLine{display:flex;align-items:baseline;gap:6px;min-width:0}',
       '.dsh-pp_modeName{font-weight:600;white-space:nowrap}',
-      '.dsh-pp_modeReason,.dsh-pp_skillNames{min-width:0;overflow-wrap:anywhere;opacity:.85}',
-      '.dsh-pp_skillBox{display:grid;gap:6px;border-top:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.2));padding-top:6px}',
+      '.dsh-pp_modeReason,.dsh-pp_skillNames{min-width:0;overflow-wrap:anywhere;color:var(--pp-text2)}',
+      '.dsh-pp_skillBox{display:grid;gap:4px;border-top:1px solid var(--pp-border);padding-top:8px}',
       '.dsh-pp_skillLine{align-items:flex-start}',
-      '.dsh-pp_skillTier{flex:0 0 auto;font-weight:600;opacity:.65}',
+      '.dsh-pp_skillTier{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--pp-text2)}',
       '.dsh-pp_skillNames{white-space:normal}',
-      '.dsh-pp_contextControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 12px;border-top:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.2));padding-top:6px;max-width:min(720px,90vw)}',
-      '.dsh-pp_contextToggle{display:inline-flex;align-items:center;gap:5px;cursor:pointer}',
-      '.dsh-pp_controlGroup{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0}',
-      '.dsh-pp_controlGroup>strong{font-size:11px;font-weight:600;opacity:.7}',
-      '.dsh-pp_countControl{display:inline-flex;align-items:center;gap:4px;font-size:11px;opacity:.82}',
-      '.dsh-pp_countControl input{width:4.5em;min-height:24px;border:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.35));border-radius:5px;background:var(--dsw-alias-background-primary,transparent);color:inherit;padding:2px 4px}',
-      '.dsh-pp_contextCount{opacity:.65;font-variant-numeric:tabular-nums}',
-      '.dsh-pp_contextSub{display:flex;gap:8px;flex-wrap:wrap;padding-left:16px;font-size:11px;opacity:.85}',
-      '.dsh-pp_statusFrame{max-height:min(65vh,420px);overflow:auto}',
-      '.dsh-pp_button{flex:0 0 28px;visibility:visible}',
-      '.dsh-pp_plane.is-busy{animation:dsh-pp-pulse .9s ease-in-out infinite}',
-      '@keyframes dsh-pp-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}',
-      '.dsh-pp-settings{width:min(100%,760px);color:var(--dsw-alias-text-primary,inherit)}',
-      '.dsh-pp-settingsGroup{border:0;border-top:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.18));padding:12px 0 0;margin:0}',
-      '.dsh-pp-settingsGroup legend{font-weight:650;padding:0 8px 0 0}',
-      '.dsh-pp-settingsRow{align-items:center;min-height:44px}',
-      '.dsh-pp-settingsHint{max-width:58ch}',
-      '.dsh-pp-settingsError{flex-basis:100%}',
-      '@media (max-width:560px){.dsh-pp_statusFrame{width:min(320px,calc(100vw - 24px));right:-4px}.dsh-pp-settingsRow{flex-direction:row;align-items:center}.dsh-pp-settingsCopy{flex-basis:100%}.dsh-pp-select{min-width:0;width:100%}}',
-      '.dsh-pp_skillCopy{margin-left:auto;border:none;background:transparent;color:var(--dsw-alias-brand-primary,#4176e6);cursor:pointer;font-size:11px;padding:2px 4px;border-radius:6px;white-space:nowrap}',
-      '.dsh-pp_skillCopy:hover{background:var(--dsw-alias-fill-secondary,rgba(127,127,127,.14))}',
-      // Settings page
-      '.dsh-pp-settings{display:flex;flex-direction:column;gap:18px;max-width:720px;font-size:13px}',
-      '.dsh-pp-settingsHead{display:flex;align-items:center;gap:10px}',
-      '.dsh-pp-settingsIntro{display:flex;align-items:center;gap:10px;margin:0;opacity:.9}',
-      '.dsh-pp-star,.dsh-pp-feedbackLink,.dsh-pp-version{color:var(--dsw-alias-brand-primary,#4176e6);text-decoration:none}',
-      '.dsh-pp-star:hover,.dsh-pp-feedbackLink:hover,.dsh-pp-version:hover{text-decoration:underline}',
-      '.dsh-pp-version{margin-left:auto;opacity:.75;font-variant-numeric:tabular-nums}',
-      '.dsh-pp-headSep{opacity:.4}',
-      '.dsh-pp-settingsGroupHead{margin-top:4px}',
-      '.dsh-pp-settingsGroupTitle{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin:0 0 2px}',
-      '.dsh-pp-settingsRow{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 0;border-top:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.16));align-items:flex-start}',
-      '.dsh-pp-settingsCopy{flex:1 1 260px;min-width:0}',
-      '.dsh-pp-settingsTitle{font-weight:600}',
-      '.dsh-pp-settingsHint{margin:4px 0 0;opacity:.65;line-height:1.5}',
-      '.dsh-pp-settingsControl{flex:0 0 auto;display:flex;align-items:center;gap:8px}',
-      '.dsh-pp-settingsExtra{flex-basis:100%}',
-      '.dsh-pp-settingsError{color:var(--dsw-alias-status-danger,#d5484d);margin:6px 0 0}',
-      '.dsh-pp-switch{position:relative;width:38px;height:22px;border-radius:11px;border:none;background:var(--dsw-alias-fill-secondary,rgba(127,127,127,.3));cursor:pointer;transition:background-color .15s ease;padding:0;flex:0 0 auto}',
-      '.dsh-pp-switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s ease;box-shadow:0 1px 2px rgba(0,0,0,.2)}',
-      '.dsh-pp-switch[data-on="true"]{background:var(--dsw-alias-brand-primary,#4176e6)}',
-      '.dsh-pp-switch[data-on="true"]::after{transform:translateX(16px)}',
-      '.dsh-pp-switch:disabled{opacity:.5;cursor:default}',
-      '.dsh-pp-select{min-width:260px;max-width:100%;padding:6px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.3));background:var(--dsw-alias-background-secondary,transparent);color:inherit;font:inherit}',
-      '.dsh-pp-binding,.dsh-pp-reset{padding:6px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.3));background:transparent;color:inherit;font:inherit;cursor:pointer;font-variant-numeric:tabular-nums;min-width:120px}',
-      '.dsh-pp-binding[data-recording="true"]{border-color:var(--dsw-alias-brand-primary,#4176e6);color:var(--dsw-alias-brand-primary,#4176e6)}',
-      '.dsh-pp-binding:disabled,.dsh-pp-reset:disabled{opacity:.45;cursor:default}',
-      '.dsh-pp-reset{min-width:0}',
-      '.dsh-pp-shortcut{display:flex;gap:8px;align-items:center}',
-      '.dsh-pp-rulesMore{flex-basis:100%}',
-      '.dsh-pp-rulesMore summary{cursor:pointer;opacity:.75;padding:4px 0;user-select:none}',
-      '.dsh-pp-ruleCard{border:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.2));border-radius:10px;padding:10px 12px;margin-top:8px}',
-      '.dsh-pp-ruleCard[data-current="true"]{border-color:var(--dsw-alias-brand-primary,#4176e6)}',
-      '.dsh-pp-ruleCardHead{display:flex;align-items:center;gap:8px}',
-      '.dsh-pp-ruleCardName{font-weight:600}',
-      '.dsh-pp-ruleCardBadge{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--dsw-alias-fill-secondary,rgba(127,127,127,.18));opacity:.8}',
-      '.dsh-pp-ruleCardBadge.is-experimental{background:var(--dsw-alias-status-warning,rgba(216,150,16,.2))}',
-      '.dsh-pp-ruleCardLine{margin:6px 0 0;opacity:.75;line-height:1.5}',
-      '.dsh-pp-ruleCardFacts{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:12px}',
-      '.dsh-pp-ruleCardFacts dt{opacity:.55}',
-      '.dsh-pp-ruleCardFacts dd{margin:0}',
-      '.dsh-pp-changelog{border-top:1px solid var(--dsw-alias-border-secondary,rgba(127,127,127,.16));padding-top:10px}',
-      '.dsh-pp-changelogHead{display:flex;align-items:baseline;gap:10px}',
-      '.dsh-pp-changelogTitle{font-weight:600}',
-      '.dsh-pp-changelogCount{opacity:.6;font-size:12px}',
-      '.dsh-pp-changelogList{display:flex;flex-direction:column}',
-      '.dsh-pp-changelogEntry{display:flex;gap:10px;padding:6px 0}',
-      '.dsh-pp-changelogDot{width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-border-secondary,rgba(127,127,127,.4));margin-top:7px;flex:0 0 auto}',
-      '.dsh-pp-changelogEntry[data-latest="true"] .dsh-pp-changelogDot{background:var(--dsw-alias-brand-primary,#4176e6)}',
-      '.dsh-pp-changelogRow{flex:1;display:flex;align-items:center;gap:8px;border:none;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px 4px;border-radius:6px;text-align:left}',
-      '.dsh-pp-changelogRow:hover{background:var(--dsw-alias-fill-secondary,rgba(127,127,127,.12))}',
-      '.dsh-pp-changelogBadge{font-variant-numeric:tabular-nums;font-weight:600}',
-      '.dsh-pp-changelogLatest{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--dsw-alias-brand-primary,#4176e6);color:#fff}',
-      '.dsh-pp-changelogMeta{opacity:.55;font-size:12px}',
-      '.dsh-pp-changelogChevron{margin-left:auto;opacity:.5;transition:transform .15s ease}',
-      '.dsh-pp-changelogChevron::after{content:"\\203A";font-size:16px;line-height:1;display:inline-block;transform:rotate(90deg)}',
-      '.dsh-pp-changelogEntry[data-open="true"] .dsh-pp-changelogChevron::after{transform:rotate(-90deg)}',
-      '.dsh-pp-changelogItems{margin:6px 0 0;padding-left:20px;opacity:.85;line-height:1.6}',
-      '.dsh-pp-changelogFootRow{padding-top:8px}',
-      '.dsh-pp-changelogFoot{color:var(--dsw-alias-brand-primary,#4176e6);text-decoration:none;font-size:12px}',
-      '.dsh-pp-changelogFoot:hover{text-decoration:underline}',
-      '@media (max-width:560px){.dsh-pp_statusFrame{width:240px}.dsh-pp-settingsRow{flex-direction:column;align-items:stretch}}',
-      '.dsh-pp_root{gap:6px;max-width:100%;min-width:0;flex-wrap:wrap;font-size:12px}',
-      '.dsh-pp_button{width:auto;flex:0 0 auto;gap:5px;padding:0 7px;height:28px;font:inherit}',
-      '.dsh-pp_references,.dsh-pp_results{position:relative;min-width:0;max-width:100%}',
-      '.dsh-pp_references summary,.dsh-pp_results summary{cursor:pointer;padding:5px 4px;font-size:12px;overflow-wrap:anywhere}',
-      '.dsh-pp_contextControls{grid-template-columns:minmax(0,1fr);width:260px;max-width:calc(100vw - 64px);box-sizing:border-box;padding:10px;gap:12px}',
-      '.dsh-pp_references:not([open])>.dsh-pp_contextControls,.dsh-pp_results[hidden]>.dsh-pp_statusFrame{display:none}',
-      '.dsh-pp_controlGroup{display:grid;gap:6px;overflow-wrap:anywhere}.dsh-pp_contextSub{display:grid;gap:6px}',
-      '.dsh-pp_statusFrame{position:static;width:260px;max-width:calc(100vw - 64px);box-sizing:border-box;box-shadow:none;backdrop-filter:none;z-index:auto;max-height:40vh}',
-      '.dsh-pp_notice{white-space:normal;overflow-wrap:anywhere}',
-      '.dsh-pp_button[data-busy="true"]{background:var(--dsw-alias-brand-primary,#315fca);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}',
-      '.dsh-pp_button[data-busy="true"] .is-busy{animation:none}',
+      '.dsh-pp_skillHead{display:flex;align-items:center;gap:6px}',
+      '.dsh-pp_copyBtn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;border:1px solid transparent;border-radius:var(--pp-r2);background:transparent;color:var(--pp-brand);font:inherit;font-size:11px;cursor:pointer}',
+      '.dsh-pp_copyBtn:hover{background:var(--pp-fill)}',
+      '.dsh-pp_empty{color:var(--pp-text2)}',
+
+      // ---- settings page ------------------------------------------------
+      '.dsh-pp-settings{container-type:inline-size;display:flex;flex-direction:column;gap:14px;width:min(100%,720px);color:var(--pp-text);font-size:13px;line-height:1.5}',
+      '.dsh-pp-settingsHead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}',
+      '.dsh-pp-brandIcon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--pp-r2);background:var(--pp-brand-soft);color:var(--pp-brand)}',
+      '.dsh-pp-settingsIntro{flex:1 1 240px;min-width:0;margin:0;color:var(--pp-text2)}',
+      '.dsh-pp-meta{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}',
+      '.dsh-pp-feedbackLink,.dsh-pp-projectLink{color:var(--pp-brand);text-decoration:none;font-size:12px;border-radius:4px;padding:2px 4px}',
+      '.dsh-pp-feedbackLink:hover,.dsh-pp-projectLink:hover{text-decoration:underline}',
+      '.dsh-pp-feedbackLink:focus-visible,.dsh-pp-projectLink:focus-visible{outline:2px solid var(--pp-brand);outline-offset:1px}',
+      '.dsh-pp-version{font-size:11px;font-variant-numeric:tabular-nums;color:var(--pp-text2);padding:1px 7px;border:1px solid var(--pp-border);border-radius:999px}',
+      '.dsh-pp-statusLine{min-height:18px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pp-text2)}',
+      '.dsh-pp-statusLine[data-state="saved"]{color:var(--pp-ok)}',
+      '.dsh-pp-statusLine[data-state="saving"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pp-brand);animation:dsh-pp-pulse .9s ease-in-out infinite}',
+      '.dsh-pp-alert{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--pp-danger);border-radius:var(--pp-r);background:var(--pp-bg2);font-size:12px}',
+      '.dsh-pp-alertText{flex:1 1 220px;min-width:0;margin:0;overflow-wrap:anywhere}',
+      '.dsh-pp-group{display:flex;flex-direction:column;gap:0}',
+      '.dsh-pp-groupTitle{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pp-text2)}',
+      '.dsh-pp-fieldset{border:0;margin:0;padding:0;min-width:0}',
+      '.dsh-pp-fieldset[disabled]{opacity:.6}',
+      '.dsh-pp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:44px;padding:8px 0;border-top:1px solid var(--pp-border)}',
+      '.dsh-pp-row:first-of-type{border-top:0}',
+      '.dsh-pp-toggle{flex:1 1 0;min-width:0;display:flex;align-items:flex-start;gap:10px;cursor:pointer}',
+      '.dsh-pp-switchInput{position:absolute;width:34px;height:20px;margin:0;opacity:0;cursor:pointer}',
+      '.dsh-pp-switchTrack{position:relative;flex:0 0 auto;width:34px;height:20px;margin-top:1px;border-radius:999px;background:var(--pp-fill2);transition:background-color .15s ease}',
+      '.dsh-pp-switchTrack::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.24);transition:transform .15s ease}',
+      '.dsh-pp-switchInput:checked+.dsh-pp-switchTrack{background:var(--pp-brand)}',
+      '.dsh-pp-switchInput:checked+.dsh-pp-switchTrack::after{transform:translateX(14px)}',
+      '.dsh-pp-switchInput:focus-visible+.dsh-pp-switchTrack{outline:2px solid var(--pp-brand);outline-offset:2px}',
+      '.dsh-pp-switchInput:disabled+.dsh-pp-switchTrack{opacity:.5}',
+      '.dsh-pp-toggleCopy{display:flex;flex-direction:column;gap:2px;min-width:0}',
+      '.dsh-pp-toggleTitle{font-weight:600}',
+      '.dsh-pp-hint{font-size:12px;line-height:1.45;color:var(--pp-text2);max-width:62ch}',
+      '.dsh-pp-rail{max-width:100%;min-width:0;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;margin-left:auto}',
+      '.dsh-pp-rowLabel{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px}',
+      '.dsh-pp-sub{margin-left:16px;padding-left:14px;border-left:1px solid var(--pp-border)}',
+      '.dsh-pp-count{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pp-text2)}',
+      '.dsh-pp-countInput{width:54px;height:28px;box-sizing:border-box;padding:0 4px;text-align:center;border:1px solid var(--pp-border2);border-radius:var(--pp-r2);background:var(--pp-bg);color:inherit;font:inherit;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}',
+      '.dsh-pp-countInput::-webkit-outer-spin-button,.dsh-pp-countInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}',
+      '.dsh-pp-countInput:focus-visible,.dsh-pp-select:focus-visible{outline:2px solid var(--pp-brand);outline-offset:1px}',
+      '.dsh-pp-selectWrap{position:relative;display:inline-flex;align-items:center;min-width:0;max-width:100%}',
+      '.dsh-pp-selectWrap::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.5;transform:translateY(-70%) rotate(45deg);pointer-events:none}',
+      '.dsh-pp-select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:240px;max-width:100%;height:30px;padding:0 28px 0 10px;border:1px solid var(--pp-border2);border-radius:var(--pp-r);background:var(--pp-bg);color:inherit;font:inherit;cursor:pointer}',
+      '.dsh-pp-select:disabled{opacity:.55;cursor:default}',
+      '.dsh-pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--pp-border2);border-radius:var(--pp-r);background:var(--pp-bg);color:inherit;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,transform .1s ease}',
+      '.dsh-pp-btn:hover{background:var(--pp-fill)}',
+      '.dsh-pp-btn:active{transform:scale(.98)}',
+      '.dsh-pp-btn:disabled{opacity:.45;cursor:default}',
+      '.dsh-pp-btn[data-variant="primary"]{background:var(--pp-brand);border-color:transparent;color:#fff}',
+      '.dsh-pp-btn[data-variant="ghost"]{border-color:transparent;background:transparent;color:var(--pp-brand)}',
+      '.dsh-pp-binding{min-width:150px;font-variant-numeric:tabular-nums}',
+      '.dsh-pp-binding[data-recording="true"]{border-color:var(--pp-brand);color:var(--pp-brand);box-shadow:0 0 0 3px var(--pp-brand-soft)}',
+      '.dsh-pp-fieldError{flex:1 1 100%;margin:6px 0 0;font-size:12px;color:var(--pp-danger);overflow-wrap:anywhere}',
+      '.dsh-pp-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--pp-border2);border-radius:var(--pp-r);background:var(--pp-bg2);font-size:12px}',
+      '.dsh-pp-confirmText{flex:1 1 200px;min-width:0;margin:0}',
+      '.dsh-pp-confirmActions{display:inline-flex;align-items:center;gap:6px;margin-left:auto}',
+      '.dsh-pp-skeleton{display:grid;gap:8px}',
+      '.dsh-pp-skeletonRow{height:32px;border-radius:var(--pp-r2);background:var(--pp-fill);animation:dsh-pp-pulse 1.2s ease-in-out infinite}',
+      '.dsh-pp-notes{display:flex;flex-direction:column}',
+      '.dsh-pp-note{border-top:1px solid var(--pp-border)}',
+      '.dsh-pp-noteHead{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;font-size:12px}',
+      '.dsh-pp-noteHead::-webkit-details-marker{display:none}',
+      '.dsh-pp-noteHead:focus-visible{outline:2px solid var(--pp-brand);outline-offset:2px;border-radius:4px}',
+      '.dsh-pp-noteVersion{font-weight:600;font-variant-numeric:tabular-nums}',
+      '.dsh-pp-noteTag{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--pp-brand);color:#fff}',
+      '.dsh-pp-noteChevron{margin-left:auto;opacity:.5;transition:transform .15s ease}',
+      ".dsh-pp-noteChevron::after{content:\"\\203A\";font-size:15px;line-height:1;display:inline-block;transform:rotate(90deg)}",
+      '.dsh-pp-note[open] .dsh-pp-noteChevron::after{transform:rotate(-90deg)}',
+      '.dsh-pp-noteItems{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.6;color:var(--pp-text2)}',
+      '.dsh-pp-noteItems li{margin:2px 0}',
+
+      // ---- narrow screens & motion --------------------------------------
+      '@media (max-width:560px){.dsh-pp-row{gap:8px}.dsh-pp-rail:has(select){margin-left:0;width:100%}.dsh-pp-selectWrap,.dsh-pp-select{width:100%;min-width:0}.dsh-pp-btn,.dsh-pp-countInput,.dsh-pp-select{height:34px;font-size:16px}.dsh-pp-countInput{width:64px}.dsh-pp-sub{margin-left:8px;padding-left:10px}.dsh-pp_statusFrame{right:-4px;width:min(320px,calc(100vw - 16px))}.dsh-pp-meta{margin-left:0}}',
+      '@media (prefers-reduced-motion:reduce){.dsh-pp_plane.is-busy,.dsh-pp-skeletonRow,.dsh-pp-statusLine[data-state="saving"]::before{animation:none!important}.dsh-pp_button,.dsh-pp-btn,.dsh-pp-switchTrack,.dsh-pp-switchTrack::after,.dsh-pp-noteChevron{transition:none!important}}',
+      '@container (max-width:490px){.dsh-pp-rail:has(select),.dsh-pp-selectWrap,.dsh-pp-select{width:100%}.dsh-pp-settingsHead,.dsh-pp-rail{flex-wrap:wrap}.dsh-pp-sub{margin-left:6px;padding-left:10px}}',
     ].join('\n');
 
-    const installStyles = () => {
+    // The stylesheet is installed once per document, but it must also exist
+    // when a surface (the settings page in particular) mounts on its own, long
+    // after the plugin effect ran or in a shell that re-created the head. Every
+    // surface calls ensureStyles() while rendering, so a missing tag is
+    // re-created instead of leaving unstyled markup behind.
+    const ensureStyles = () => {
+      if (typeof document === 'undefined' || !document.head || typeof document.createElement !== 'function') return null;
+      const existing = document.querySelector('style[data-prompt-pilot]');
+      if (existing) return existing;
       const tag = document.createElement('style');
       tag.dataset.promptPilot = '1';
       tag.textContent = CSS;
       document.head.append(tag);
-      return () => tag.remove();
+      return tag;
+    };
+
+    // Kept under this exact name: the settings contract test skips the style
+    // effect by function name. The tag survives disposal while any surface is
+    // still mounted, so an independently mounted settings page keeps its CSS.
+    const installStyles = () => {
+      const tag = ensureStyles();
+      return () => {
+        try {
+          if (tag && !document.querySelector('[data-prompt-pilot-surface]')) tag.remove();
+        } catch {
+          // A detached document must not break plugin disposal.
+        }
+      };
     };
 
 
@@ -205,10 +225,10 @@ window.__ModuleLoader__.load({
       'context.group': '会话上下文',
       'context.composerImages': '随提示词发送图片',
       'context.composerFiles': '随提示词发送文件',
-      'context.includeImages': '发送图片内容',
-      'context.includeFileContents': '发送文件内容',
-      'context.imageCount': '数量',
-      'context.fileCount': '数量',
+      'context.includeImages': '草稿图片内容',
+      'context.includeFileContents': '草稿文件内容',
+      'context.imageCount': '数量上限',
+      'context.fileCount': '数量上限',
       'context.enabled': '参考本会话',
       'context.images': '历史图片内容',
       'context.files': '历史文件内容',
@@ -267,17 +287,26 @@ window.__ModuleLoader__.load({
       "prefs.follow": "跟随当前会话",
       "prefs.catalog": "暂时无法读取模型列表。",
       "prefs.context": "参考会话文字",
-      "prefs.contextHint": "仅参考此前的文字，不读取历史图片。",
+      "prefs.contextHint": "参考此前的文字消息。历史图片和文件可单独开启。",
       "prefs.images": "参考草稿图片",
       "prefs.imagesHint": "开启后，本次附上的图片会交给模型。",
       "prefs.files": "读取附件内容",
-      "prefs.filesHint": "最多 2 个文件，每个不超过 5 MiB；文本最多 6000 字符。关闭后只参考文件名。",
+      "prefs.filesHint": "开启后发送文件内容或文本预览，关闭时只发送文件名；数量上限为 0 表示不发送内容。",
       "prefs.privacy": "参考范围",
       "prefs.shortcut": "键盘操作",
       "prefs.enabled": "使用快捷键",
       "prefs.record": "录制组合键",
       "prefs.escape": "按组合键，或按 Esc 取消",
       "prefs.reset": "还原默认组合键",
+      "prefs.binding": "组合键",
+      "prefs.confirmReset": "还原为默认组合键？当前自定义的快捷键会被覆盖。",
+      "prefs.confirmYes": "还原",
+      "prefs.confirmNo": "取消",
+      "prefs.dismiss": "关闭提示",
+      "prefs.latest": "最新",
+      "prefs.group.rewrite": "改写",
+      "prefs.group.sources": "参考来源",
+      "prefs.group.controls": "键盘",
       "prefs.notes": "版本记录",
       "prefs.project": "项目主页",
     };
@@ -291,10 +320,10 @@ window.__ModuleLoader__.load({
       'context.group': 'Conversation context',
       'context.composerImages': 'Composer images',
       'context.composerFiles': 'Composer files',
-      'context.includeImages': 'Include image content',
-      'context.includeFileContents': 'Include file contents',
-      'context.imageCount': 'Count',
-      'context.fileCount': 'Count',
+      'context.includeImages': 'Draft image content',
+      'context.includeFileContents': 'Draft file content',
+      'context.imageCount': 'Limit',
+      'context.fileCount': 'Limit',
       'context.enabled': 'Use conversation context',
       'context.images': 'Historical image content',
       'context.files': 'Historical file content',
@@ -353,17 +382,26 @@ window.__ModuleLoader__.load({
       "prefs.follow": "Follow this conversation",
       "prefs.catalog": "The model list is unavailable.",
       "prefs.context": "Include earlier messages",
-      "prefs.contextHint": "Use earlier text from this conversation, not historical images.",
+      "prefs.contextHint": "Use earlier text messages from this conversation only; historical images and files are controlled by the two switches below.",
       "prefs.images": "Include draft images",
       "prefs.imagesHint": "Allow the model to read images attached to this draft.",
       "prefs.files": "Read attached files",
-      "prefs.filesHint": "Up to two files of 5 MiB each; text previews stop at 6,000 characters. When off, only names are used.",
+      "prefs.filesHint": "When on, file content or a text preview is sent; when off, only file names are sent. A limit of 0 sends no content.",
       "prefs.privacy": "Sources",
       "prefs.shortcut": "Keyboard controls",
       "prefs.enabled": "Enable shortcut",
       "prefs.record": "Record binding",
       "prefs.escape": "Press a combination, or Esc to cancel",
       "prefs.reset": "Restore default binding",
+      "prefs.binding": "Binding",
+      "prefs.confirmReset": "Restore the default binding? Your custom shortcut will be replaced.",
+      "prefs.confirmYes": "Restore",
+      "prefs.confirmNo": "Cancel",
+      "prefs.dismiss": "Dismiss",
+      "prefs.latest": "Latest",
+      "prefs.group.rewrite": "Rewrite",
+      "prefs.group.sources": "Sources",
+      "prefs.group.controls": "Keyboard",
       "prefs.notes": "Release notes",
       "prefs.project": "Project home",
     };
@@ -794,7 +832,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dsh-pp_skillBox' },
         h(SkillTier, { label: t('skill.likely'), names: skillAdvice.likely ?? [] }),
         h(SkillTier, { label: t('skill.possible'), names: skillAdvice.possible ?? [] }),
-        h('button', { type: 'button', className: 'dsh-pp_skillCopy', onClick: copy, title: t('skill.copy') },
+        h('button', { type: 'button', className: 'dsh-pp_copyBtn', onClick: copy, title: t('skill.copy') },
           copyState === 'copied' ? t('skill.copied') : copyState === 'error' ? t('skill.copyFailed') : h(CopyIcon, { size: 12 }),
         ),
       );
@@ -822,6 +860,7 @@ window.__ModuleLoader__.load({
       const occurrences = Array.isArray(input?.occurrences) ? input.occurrences : [];
 
       const [, bump] = useState(0);
+      const [dismissed, setDismissed] = useState(false);
       useEffect(() => taskStore.subscribe(() => bump((value) => value + 1)), []);
       const task = taskStore.ensure(sessionId);
       const busy = task.phase === 'running';
@@ -830,6 +869,8 @@ window.__ModuleLoader__.load({
       const announce = task.announce;
       const restore = task.restore;
       const contextAware = task.contextAware === true;
+      // A dismissed panel stays dismissed only until the next outcome arrives.
+      useEffect(() => { setDismissed(false); }, [sessionId, restore, task.result, notice, failure]);
 
       // Composer policy and context status are polled as a pair: both come from
       // the host, both only matter between runs, and one fetch each keeps the
@@ -1085,6 +1126,8 @@ window.__ModuleLoader__.load({
 
       const visible = true;
       if (!visible || phase !== 'plain') return null;
+      // The seat can be mounted by a shell that never ran the plugin effect.
+      ensureStyles();
 
       const mode = busy ? 'busy' : canUndo ? 'undo' : failure !== null ? 'error' : 'idle';
       const baseTitle = busy
@@ -1102,8 +1145,9 @@ window.__ModuleLoader__.load({
 
 
       return h('div', {
-        className: 'dsh-pp_root',
+        className: 'dsh-pp_root dsh-pp-scope',
         'data-prompt-pilot': '1',
+        'data-prompt-pilot-surface': 'composer',
         'data-context': showContextMark ? 'true' : 'false',
         'data-notice': failure !== null || notice !== null ? 'true' : 'false',
       },
@@ -1135,10 +1179,11 @@ window.__ModuleLoader__.load({
         const skillAdvice = validRestore ? restore.skillAdvice : null;
         const visibleSkillAdvice = skillAdvice ?? {likely:[],possible:[]};
         const message = failure !== null ? failure : (notice !== null && !busy ? notice : null);
-        if (!validRestore && message === null) return null;
+        if (dismissed || (!validRestore && message === null)) return null;
         return h('div',{className:'dsh-pp_results'},h('div', { className: 'dsh-pp_statusFrame', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : 'status' },
+          h('button',{type:'button',className:'dsh-pp_panelClose','aria-label':t('prefs.dismiss'),title:t('prefs.dismiss'),onClick:()=>setDismissed(true)},'\u00D7'),
           advice !== null ? h(ModeStatus, { mode: advice.mode, reason: advice.reason, t }) : null,
-          validRestore ? ((visibleSkillAdvice.likely.length || visibleSkillAdvice.possible.length) ? h(SkillStatus, { skillAdvice:visibleSkillAdvice, t }) : h('span',null,t('skill.empty'))) : null,
+          validRestore ? ((visibleSkillAdvice.likely.length || visibleSkillAdvice.possible.length) ? h(SkillStatus, { skillAdvice:visibleSkillAdvice, t }) : h('span',{className:'dsh-pp_empty'},t('skill.empty'))) : null,
           message !== null ? h('span', { className: 'dsh-pp_notice', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : undefined, title: message }, message) : null,
         ));
       })(),
@@ -1335,14 +1380,14 @@ window.__ModuleLoader__.load({
       const tr = key => key.startsWith('context.') ? t(key) : key === 'composer.images' ? t('context.composerImages') : key === 'composer.files' ? t('context.composerFiles') : t('prefs.' + key);
       const [data,setData] = useState(null), [issue,setIssue] = useState(null), [attempt,reload] = useState(0);
       const [notice,report] = useState(''), [models,setModels] = useState(null), [recording,record] = useState(false);
-      const [bindingError,setBindingError] = useState('');
+      const [bindingError,setBindingError] = useState(''), [confirming,setConfirming] = useState(false);
       const life = useRef(null), writing = useRef(false);
       const shortcut = useShortcutBinding(getShortcuts,t);
       useEffect(() => {
         const ctl = new AbortController(); life.current = ctl;
         setIssue(null); report(''); setModels(null);
         preferencesRequest(ctl.signal).then(x=>{if(!ctl.signal.aborted)setData(x)},err=>{if(!ctl.signal.aborted)setIssue({message:err.message})});
-        Promise.resolve().then(()=>getRemote().modelCatalog()).then(x=>{if(!ctl.signal.aborted)setModels(x?.ok ? x.value?.groups ?? [] : false)},()=>{if(!ctl.signal.aborted)setModels(false)});
+        Promise.resolve().then(()=>getRemote().catalog()).then(x=>{if(!ctl.signal.aborted)setModels(x?.ok ? x.value?.groups ?? [] : false)},()=>{if(!ctl.signal.aborted)setModels(false)});
         return ()=>ctl.abort();
       },[attempt]);
       async function save(patch) {
@@ -1353,23 +1398,83 @@ window.__ModuleLoader__.load({
         finally {writing.current=false;}
       }
       const values=data?.values ? {contextEnabled:data.values.referenceContext??true,composerImages:data.values.referenceImages??false,composerFiles:data.values.referenceFiles??false,contextImages:false,contextFileContents:false,referenceContext:true,referenceImages:false,referenceFiles:false,shortcutEnabled:false,...data.values} : null, busy=notice==='saving';
-      const link=(href,key)=>h('a',{href,target:'_blank',rel:'noopener noreferrer',className:'dsh-pp-feedbackLink'},tr(key));
-      const toggle=(key,title,hint)=>h('label',{className:'dsh-pp-settingsRow',key},h('input',{type:'checkbox',checked:!!values[key],onChange:e=>save({[key]:e.target.checked})}),h('span',null,h('strong',null,tr(title)),hint&&h('span',{className:'dsh-pp-settingsHint',style:{display:'block'}},tr(hint))));
-      const group=(title,...children)=>h('fieldset',{className:'dsh-pp-settingsGroup',disabled:busy},h('legend',null,tr(title)),...children);
-      const select=(label,value,onChange,choices,disabled=false)=>h('label',{className:'dsh-pp-settingsRow'},tr(label),h('select',{className:'dsh-pp-select',value,onChange:e=>onChange(e.target.value),disabled},choices));
-      const button=(label,action,props={})=>h('button',{type:'button',onClick:action,...props},label);
+      // The settings page can be mounted on its own; make sure the stylesheet
+      // exists before any of this markup paints.
+      ensureStyles();
+      const link=(href,key,className='dsh-pp-feedbackLink')=>h('a',{href,target:'_blank',rel:'noopener noreferrer',className},tr(key));
+      const button=(label,action,props={})=>h('button',{type:'button',className:'dsh-pp-btn',onClick:action,...props},label);
+      // A switch is a real checkbox: native keyboard and form semantics, restyled
+      // through its sibling track. It stays the first child of its label so the
+      // settings contract (label > checkbox) keeps holding.
+      const toggle=(key,title,hint)=>h('label',{className:'dsh-pp-toggle',key},
+        h('input',{type:'checkbox',className:'dsh-pp-switchInput',checked:!!values[key],onChange:e=>save({[key]:e.target.checked})}),
+        h('span',{className:'dsh-pp-switchTrack','aria-hidden':'true'}),
+        h('span',{className:'dsh-pp-toggleCopy'},h('span',{className:'dsh-pp-toggleTitle'},tr(title)),hint&&h('span',{className:'dsh-pp-hint'},tr(hint))));
+      const row=(...children)=>h('div',{className:'dsh-pp-row'},...children);
+      const countControl=(labelKey,value,max,commit)=>h('div',{className:'dsh-pp-count'},
+        h('span',null,tr(labelKey)),
+        h('input',{type:'number',className:'dsh-pp-countInput',inputMode:'numeric',min:0,max,step:1,value,'aria-label':tr(labelKey),onChange:e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=max)commit(n)}}));
+      // One source per row: switch and copy on the left, its limit in the right
+      // rail, so a count never drifts onto a second line.
+      const source=(key,title,hint,countKey,countValue,max,patchKey)=>row(
+        toggle(key,title,hint),
+        values[key] ? h('div',{className:'dsh-pp-rail'},countControl(countKey,countValue,max,n=>save({[patchKey]:n}))) : null);
+      const fieldset=(legendKey,...children)=>h('fieldset',{className:'dsh-pp-fieldset',disabled:busy},h('legend',{className:'dsh-pp-sr'},tr(legendKey)),...children);
+      const selectRow=(labelKey,hint,value,onChange,choices,disabled=false)=>row(
+        h('div',{className:'dsh-pp-rowLabel'},h('span',{className:'dsh-pp-toggleTitle'},tr(labelKey)),hint&&h('span',{className:'dsh-pp-hint'},hint)),
+        h('div',{className:'dsh-pp-rail'},h('span',{className:'dsh-pp-selectWrap'},h('select',{className:'dsh-pp-select','aria-label':tr(labelKey),value,onChange:e=>onChange(e.target.value),disabled},choices))));
       const modelChoices=[h('option',{key:'session',value:''},tr('follow'))];
       for(const provider of models||[])modelChoices.push(h('optgroup',{key:provider.id,label:provider.name||provider.id},(provider.models||[]).map(m=>h('option',{key:m.id,value:JSON.stringify([provider.id,m.id])},m.name||m.id))));
-      return h('section',{className:'dsh-pp-settings'},h('header',null,h('h2',null,tr('title')),h('p',null,tr('intro')),link(projectHome+'/issues','feedback'),'　',link(projectHome,'project'),data?.about?.version&&h('small',null,'　v'+data.about.version)),
-        issue&&h('div',{role:'alert'},h('p',null,tr(issue.patch?'failure':'loadError')+' '+issue.message),button(tr('retry'),()=>issue.patch?save(issue.patch):reload(v=>v+1))),
-        h('div',{role:'status','aria-live':'polite'},notice?tr(notice):!values&&!issue?tr('loading'):''),
-        values&&group('strategy',select('strategy',values.ruleSet,id=>save({ruleSet:id}),['legacy','intent-first','workbuddy'].map(k=>h('option',{key:k,value:k},tr(k)))),h('p',null,tr(values.ruleSet+'Hint'))),
-        values&&group('model',select('model',values.useCustomModel&&values.enhanceModel?JSON.stringify([values.enhanceProvider,values.enhanceModel]):'',raw=>{const [enhanceProvider,enhanceModel]=raw?JSON.parse(raw):['',''];save({useCustomModel:!!raw,enhanceProvider,enhanceModel})},modelChoices,!models),models===false&&h('p',null,tr('catalog'),' ',button(tr('retry'),()=>reload(v=>v+1)))),
-        values&&group('context.group',toggle('contextEnabled','context.enabled','contextHint'),values.contextEnabled&&h('div',{className:'dsh-pp_contextSub'},toggle('contextImages','context.images'),values.contextImages&&h('label',{className:'dsh-pp_countControl'},tr('context.imageCount'),h('input',{type:'number',min:0,max:4,step:1,value:values.contextImageCount??2,onChange:e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=4)save({contextImageCount:n})}})),toggle('contextFileContents','context.files'),values.contextFileContents&&h('label',{className:'dsh-pp_countControl'},tr('context.fileCount'),h('input',{type:'number',min:0,max:2,step:1,value:values.contextFileCount??2,onChange:e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=2)save({contextFileCount:n})}}))),
-        values&&group('composer.images',toggle('composerImages','context.includeImages'),values.composerImages&&h('label',{className:'dsh-pp_countControl'},tr('context.imageCount'),h('input',{type:'number',min:0,max:4,step:1,value:values.composerImageCount??2,onChange:e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=4)save({composerImageCount:n})}}))),
-        values&&group('composer.files',toggle('composerFiles','context.includeFileContents','filesHint'),values.composerFiles&&h('label',{className:'dsh-pp_countControl'},tr('context.fileCount'),h('input',{type:'number',min:0,max:2,step:1,value:values.composerFileCount??2,onChange:e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=2)save({composerFileCount:n})}}))),
-        values&&group('shortcut',toggle('shortcutEnabled','enabled'),button(recording?tr('escape'):shortcut.keys||tr('record'),()=>{record(!recording);setBindingError('')},{disabled:!values.shortcutEnabled,onKeyDown:e=>{if(!recording)return;e.preventDefault();e.stopPropagation();if(e.code==='Escape'){record(false);return;}if(BARE_MODIFIERS.test(e.code))return;record(false);shortcut.assign(comboFromEvent(e)).then(setBindingError);}}),button(tr('reset'),()=>shortcut.reset().then(setBindingError),{disabled:!values.shortcutEnabled||shortcut.isDefault}),bindingError&&h('p',{role:'alert'},bindingError)),
-        !!data?.changelog?.length&&h('section',null,h('h3',null,tr('notes')),data.changelog.map(v=>h('details',{key:v.version},h('summary',null,'v'+v.version),h('ul',null,v.items.map((s,i)=>h('li',{key:i},s))))))));
+      const confirmReset=()=>{setConfirming(false);shortcut.reset().then(setBindingError);};
+      return h('section',{className:'dsh-pp-settings dsh-pp-scope','data-prompt-pilot-surface':'settings'},
+        h('h2',{className:'dsh-pp-sr'},tr('title')),
+        h('header',{className:'dsh-pp-settingsHead'},
+          h('span',{className:'dsh-pp-brandIcon','aria-hidden':'true'},h(PilotIcon,{size:15})),
+          h('p',{className:'dsh-pp-settingsIntro'},tr('intro')),
+          h('span',{className:'dsh-pp-meta'},
+            link(projectHome+'/issues','feedback'),
+            link(projectHome,'project','dsh-pp-projectLink'),
+            data?.about?.version ? h('span',{className:'dsh-pp-version'},'v'+data.about.version) : null)),
+        issue&&h('div',{className:'dsh-pp-alert',role:'alert'},
+          h('p',{className:'dsh-pp-alertText'},tr(issue.patch?'failure':'loadError')+' '+issue.message),
+          button(tr('retry'),()=>issue.patch?save(issue.patch):reload(v=>v+1))),
+        h('div',{className:'dsh-pp-statusLine',role:'status','aria-live':'polite','data-state':notice||'idle'},notice?tr(notice):(!values&&!issue?tr('loading'):'')),
+        !values&&!issue ? h('div',{className:'dsh-pp-skeleton','aria-hidden':'true'},[0,1,2,3].map(i=>h('div',{key:i,className:'dsh-pp-skeletonRow'}))) : null,
+        values&&h('div',{className:'dsh-pp-group'},
+          h('h3',{className:'dsh-pp-groupTitle'},tr('group.rewrite')),
+          fieldset('strategy',selectRow('strategy',tr(values.ruleSet+'Hint'),values.ruleSet,id=>save({ruleSet:id}),['legacy','intent-first','workbuddy'].map(k=>h('option',{key:k,value:k},tr(k))))),
+          fieldset('model',selectRow('model',models===false?tr('catalog'):null,values.useCustomModel&&values.enhanceModel?JSON.stringify([values.enhanceProvider,values.enhanceModel]):'',raw=>{const [enhanceProvider,enhanceModel]=raw?JSON.parse(raw):['',''];save({useCustomModel:!!raw,enhanceProvider,enhanceModel})},modelChoices,!models),models===false&&row(h('div',{className:'dsh-pp-rail'},button(tr('retry'),()=>reload(v=>v+1)))))),
+        values&&h('div',{className:'dsh-pp-group'},
+          h('h3',{className:'dsh-pp-groupTitle'},tr('group.sources')),
+          fieldset('context.group',
+            row(toggle('contextEnabled','context.enabled','contextHint')),
+            values.contextEnabled&&h('div',{className:'dsh-pp-sub'},
+              source('contextImages','context.images',null,'context.imageCount',values.contextImageCount??2,4,'contextImageCount'),
+              source('contextFileContents','context.files',null,'context.fileCount',values.contextFileCount??2,2,'contextFileCount'))),
+          fieldset('composer.images',source('composerImages','context.includeImages',null,'context.imageCount',values.composerImageCount??2,4,'composerImageCount')),
+          fieldset('composer.files',source('composerFiles','context.includeFileContents','filesHint','context.fileCount',values.composerFileCount??2,2,'composerFileCount'))),
+        values&&h('div',{className:'dsh-pp-group'},
+          h('h3',{className:'dsh-pp-groupTitle'},tr('group.controls')),
+          fieldset('shortcut',
+            row(toggle('shortcutEnabled','enabled')),
+            row(h('div',{className:'dsh-pp-rowLabel'},h('span',{className:'dsh-pp-toggleTitle'},tr('binding'))),
+              h('div',{className:'dsh-pp-rail'},
+                button(recording?tr('escape'):shortcut.keys||tr('record'),()=>{record(!recording);setBindingError('');setConfirming(false);},{className:'dsh-pp-btn dsh-pp-binding','data-recording':recording?'true':'false',disabled:!values.shortcutEnabled,onKeyDown:e=>{if(!recording)return;e.preventDefault();e.stopPropagation();if(e.code==='Escape'){record(false);return;}if(BARE_MODIFIERS.test(e.code))return;record(false);shortcut.assign(comboFromEvent(e)).then(setBindingError);}}),
+                button(tr('reset'),()=>setConfirming(true),{disabled:!values.shortcutEnabled||shortcut.isDefault}))),
+            confirming&&h('div',{className:'dsh-pp-confirm',role:'alertdialog','aria-label':tr('confirmReset'),onKeyDown:e=>{if(e.key==='Escape'){e.stopPropagation();setConfirming(false);}}},
+              h('p',{className:'dsh-pp-confirmText'},tr('confirmReset')),
+              h('div',{className:'dsh-pp-confirmActions'},
+                button(tr('confirmNo'),()=>setConfirming(false)),
+                button(tr('confirmYes'),confirmReset,{'data-variant':'primary'}))),
+            bindingError&&h('p',{className:'dsh-pp-fieldError',role:'alert'},bindingError))),
+        !!data?.changelog?.length&&h('section',{className:'dsh-pp-notes'},
+          h('h3',{className:'dsh-pp-groupTitle'},tr('notes')),
+          data.changelog.map((v,i)=>h('details',{className:'dsh-pp-note',key:v.version,open:i===0},
+            h('summary',{className:'dsh-pp-noteHead'},
+              h('span',{className:'dsh-pp-noteVersion'},'v'+v.version),
+              i===0?h('span',{className:'dsh-pp-noteTag'},tr('latest')):null,
+              h('span',{className:'dsh-pp-noteChevron','aria-hidden':'true'})),
+            h('ul',{className:'dsh-pp-noteItems'},v.items.map((s,j)=>h('li',{key:j},s)))))));
     }
 
     // ======================================================================
@@ -1402,11 +1507,11 @@ window.__ModuleLoader__.load({
 
     return {
       name: 'dsh-prompt-pilot',
-      // remote.session is required for the model picker; slots and locale are
+      // Only the picker needs remote.models; slots and locale are
       // the mounting surfaces. shortcuts is deliberately absent from this list:
       // Cordis activates a plugin only when every injected service exists, and
       // a missing keyboard bridge must not take the composer button down with it.
-      inject: ['slots', 'locale', 'remote', 'remote.session'],
+      inject: ['slots', 'locale', 'remote'],
       apply(ctx) {
         ctx.effect(installStyles, 'dsh-prompt-pilot: styles');
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH_DICT, en: EN_DICT }), 'dsh-prompt-pilot: dictionaries');
@@ -1421,11 +1526,11 @@ window.__ModuleLoader__.load({
         );
 
         const t = ctx.locale.bind(NS);
-        const getSessionRemote = () => ctx.remote.session;
+        const getModelsRemote = () => ctx.remote.models;
         const getShortcuts = () => (typeof ctx.get === 'function' ? ctx.get('shortcuts') : ctx.shortcuts);
         // One stable component identity: a per-render wrapper would remount the
         // section on every parent render and reset its hook state.
-        const Section = (props) => h(SettingsSection, { ...props, t, getRemote: getSessionRemote, getShortcuts });
+        const Section = (props) => h(SettingsSection, { ...props, t, getRemote: getModelsRemote, getShortcuts });
         ctx.slots.inject('settings.section', () =>
           ctx.slots.register(
             { name: 'settings.section', id: 'prompt-pilot', order: 50, label: () => t('nav'), locale: NS },

@@ -24,7 +24,7 @@ function panel(replies, catalog=[]) {
     useEffect(fn,deps){const i=cursor++,old=slots[i];if(!old||deps.some((v,j)=>v!==old.deps[j])){const next=slots[i]={deps};effects.push(()=>{old?.cleanup?.();next.cleanup=fn()})}}
   };
   vm.runInNewContext(source,{window:{__promptPilotTestHooks:hooks,__ModuleLoader__:{load:d=>{plugin=d.factory(()=>React)}}},AbortController,setInterval:()=>1,clearInterval(){},fetch:async(url,opt)=>{assert.equal(url,'/api/prompt-pilot/settings');calls.push(opt);assert.ok(replies.length);return replies.shift()}});
-  plugin.apply({effect:fn=>{if(fn.name!=='installStyles')fn()},inject(){},get(){},remote:{session:{modelCatalog:async()=>({ok:true,value:{groups:catalog}})}},locale:{register:(_,d)=>{dictionary=d.en},bind:()=>key=>dictionary[key]},slots:{inject:(_,fn)=>fn(),register:(d,c)=>{if(d.name==='settings.section')Section=c}}});
+  plugin.apply({effect:fn=>{if(fn.name!=='installStyles')fn()},inject(){},get(){},remote:{models:{catalog:async()=>({ok:true,value:{groups:catalog}})}},locale:{register:(_,d)=>{dictionary=d.en},bind:()=>key=>dictionary[key]},slots:{inject:(_,fn)=>fn(),register:(d,c)=>{if(d.name==='settings.section')Section=c}}});
   function render(){cursor=0;const wrapper=Section({});const tree=wrapper.type(wrapper.props);effects.splice(0).forEach(fn=>fn());return tree;}
   function nodes(tree){return typeof tree==='object'&&tree!==null?[tree,...tree.children.flatMap(nodes)]:[];}
   return {render,calls,hooks,find:(tree,tag,text)=>nodes(tree).find(n=>n.type===tag&&(!text||n.children.includes(text))),nodes};
@@ -91,4 +91,9 @@ test('Escape cancels recording without submitting a preference or changing the b
  const p=panel([ok(defaults)]);p.render();await settle();p.find(p.render(),'button','Record binding').props.onClick();let prevented=false;
  p.find(p.render(),'button','Press a combination, or Esc to cancel').props.onKeyDown({code:'Escape',preventDefault(){prevented=true},stopPropagation(){}});
  assert.equal(prevented,true);assert.ok(p.find(p.render(),'button','Record binding'));assert.equal(p.calls.length,1);
+});
+
+test('DSH 0.3 models.catalog provides selectable routes',async()=>{
+ const p=panel([ok(defaults)],[{id:'example',models:[{id:'m4',name:'Test model'}]}]);p.render();await settle();const view=p.render();
+ assert.equal(p.find(view,'option','Test model')?.props.value,JSON.stringify(['example','m4']));
 });

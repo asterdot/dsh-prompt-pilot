@@ -10,7 +10,7 @@ In-place rewriting, undo, first-message mode advice and tiered skill suggestions
 
 ## Install or upgrade from a local package
 
-The manifest requires DSH ≥0.1.0 and Node.js ≥22. Use a desktop or web profile with the conversation UI and locale services, and select an available model in DSH. Without the host `llm` service, settings may work while enhancement is unavailable. From the source directory, build the package and substitute its **actual absolute path** below. No registry release is assumed.
+The manifest requires DSH ^0.3.0-alpha.1 and Node.js ≥22. Use a desktop or web profile with the conversation UI and locale services, and select an available model in DSH. Without the host `llm` service, settings may work while enhancement is unavailable. From the source directory, build the package and substitute its **actual absolute path** below. No registry release is assumed.
 
 ```sh
 npm run pack
