@@ -48,6 +48,32 @@ test('refused save keeps prior values and retry sends the same patch',async()=>{
   await p.find(view,'button','Retry').props.onClick();view=p.render();assert.equal(imageBox(view).props.checked,true);assert.ok(!p.nodes(view).some(n=>n.props.role==='alert'));assert.equal(p.calls[1].body,p.calls[2].body);assert.deepEqual(JSON.parse(p.calls[2].body),{composerImages:true});
 });
 
+test('settings remain interactive during slow saves and persist rapid changes in order',async()=>{
+ let release=[];const waits=[0,1,2].map(()=>new Promise(resolve=>release.push(resolve)));
+ const p=panel([ok(defaults),...waits]);p.render();await settle();let view=p.render();
+ const toggle=(tree,key)=>p.nodes(tree).find(n=>n.type==='label'&&n.props.key===key).children[0];
+ const first=toggle(view,'contextImages').props.onChange({target:{checked:true}});await settle();
+ view=p.render();const second=toggle(view,'composerFiles').props.onChange({target:{checked:true}});
+ view=p.render();const third=toggle(view,'contextImages').props.onChange({target:{checked:false}});
+ view=p.render();assert.ok(p.nodes(view).filter(n=>n.type==='fieldset').every(n=>n.props.disabled!==true));
+ assert.equal(toggle(view,'contextImages').props.checked,false);assert.equal(toggle(view,'composerFiles').props.checked,true);
+ await settle();assert.equal(p.calls.length,2);
+ release[0](ok({...defaults,contextImages:true}));await first;await settle();assert.equal(p.calls.length,3);
+ release[1](ok({...defaults,contextImages:true,composerFiles:true}));await second;await settle();assert.equal(p.calls.length,4);
+ release[2](ok({...defaults,contextImages:false,composerFiles:true}));await third;view=p.render();
+ assert.equal(toggle(view,'contextImages').props.checked,false);assert.equal(toggle(view,'composerFiles').props.checked,true);
+ assert.deepEqual(p.calls.slice(1).map(call=>JSON.parse(call.body)),[{contextImages:true},{composerFiles:true},{contextImages:false}]);
+});
+
+test('a failed stale write does not undo or flag a newer queued value',async()=>{
+ let release;const slow=new Promise(resolve=>{release=resolve});const p=panel([ok(defaults),slow,ok(defaults)]);p.render();await settle();let view=p.render();
+ const toggle=tree=>p.nodes(tree).find(n=>n.type==='label'&&n.props.key==='contextImages').children[0];
+ const first=toggle(view).props.onChange({target:{checked:true}});await settle();
+ view=p.render();const latest=toggle(view).props.onChange({target:{checked:false}});await settle();
+ release(denied);await first;await settle();await latest;view=p.render();
+ assert.equal(toggle(view).props.checked,false);assert.ok(!p.nodes(view).some(n=>n.props.role==='alert'));
+});
+
 test('source settings hide inactive counts and expose modern API keys',async()=>{
  const p=panel([ok(defaults)]);p.render();await settle();const view=p.render();
  assert.equal(p.nodes(view).filter(n=>n.type==='fieldset').length,6);
@@ -60,6 +86,31 @@ test('source settings hide inactive counts and expose modern API keys',async()=>
 test('all enabled media counts appear and turning context off hides its children',async()=>{
  const enabled={...defaults,contextImages:true,contextFileContents:true,composerImages:true,composerFiles:true};const p=panel([ok(enabled),ok({...enabled,contextEnabled:false})]);p.render();await settle();let view=p.render();assert.equal(p.nodes(view).filter(n=>n.type==='input'&&n.props.type==='number').length,4);
  await p.nodes(view).find(n=>n.type==='label'&&n.props.key==='contextEnabled').children[0].props.onChange({target:{checked:false}});await settle();view=p.render();assert.equal(p.nodes(view).filter(n=>n.type==='input'&&n.props.type==='number').length,2);assert.ok(!p.nodes(view).some(n=>n.props.key==='contextImages'));
+});
+
+test('attachment count inputs have no fixed ceilings',async()=>{
+ const enabled={...defaults,contextImages:true,contextFileContents:true,composerImages:true,composerFiles:true};const p=panel([ok(enabled)]);p.render();await settle();const view=p.render();
+ const counts=p.nodes(view).filter(n=>n.type==='input'&&n.props.type==='number');
+  assert.ok(counts.every(n=>!Object.hasOwn(n.props,'max')));
+  assert.ok(p.nodes(view).some(n=>n.children.includes('Choose any image count; 0 sends no historical images.')));
+  assert.ok(p.nodes(view).some(n=>n.children.includes('0 reads no content; names are still included when off and conversation context is on.')));
+ assert.ok(p.nodes(view).some(n=>n.children.some(text=>typeof text==='string'&&text.includes('Names are still included when off; 0 sends no content.'))));
+});
+
+test('count fields allow blank editing and save multi-digit image and file counts',async()=>{
+ const enabled={...defaults,composerImages:true,composerFiles:true,composerImageCount:2,composerFileCount:2};
+ const p=panel([ok(enabled),ok({...enabled,composerImageCount:30}),ok({...enabled,composerImageCount:30,composerFileCount:123})]);p.render();await settle();let view=p.render();
+ const count=(tree,label)=>p.nodes(tree).find(n=>n.type==='input'&&n.props.type==='number'&&n.props['aria-label']===label);
+ let image=count(view,'Image limit'),file=count(view,'File limit');
+ assert.equal(image.props.max,undefined);assert.equal(file.props.max,undefined);
+ image.props.onChange({target:{value:''}});view=p.render();image=count(view,'Image limit');
+ assert.equal(image.props.value,'');assert.equal(p.calls.length,1);
+ image.props.onChange({target:{value:'30'}});await settle();view=p.render();
+ assert.equal(JSON.parse(p.calls[1].body).composerImageCount,30);assert.equal(count(view,'Image limit').props.value,30);
+ file=count(view,'File limit');file.props.onChange({target:{value:''}});view=p.render();file=count(view,'File limit');
+ assert.equal(file.props.value,'');file.props.onChange({target:{value:'123'}});await settle();view=p.render();file=count(view,'File limit');
+ assert.equal(file.props.value,123);assert.equal(p.calls.length,3);assert.equal(JSON.parse(p.calls[2].body).composerFileCount,123);
+ file.props.onChange({target:{value:''}});view=p.render();count(view,'File limit').props.onBlur();view=p.render();assert.equal(count(view,'File limit').props.value,123);
 });
 
 test('settings page accepts partial values without requiring newer optional keys',async()=>{
@@ -82,8 +133,8 @@ test('composer file-content preference prefers the new key while retaining names
 test('model choice atomically selects fixed route or follows session',async()=>{
  const p=panel([ok({...defaults,useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'}),ok({...defaults,useCustomModel:false}),ok({...defaults,useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'})],[{id:'p',models:[{id:'m'}]}]);p.render();await settle();let view=p.render();
  const picker=v=>p.nodes(v).filter(n=>n.type==='select')[1];
- await picker(view).props.onChange({target:{value:''}});assert.deepEqual(JSON.parse(p.calls[1].body),{useCustomModel:false,enhanceProvider:'',enhanceModel:''});
- await settle();view=p.render();assert.equal(picker(view).props.disabled,false);await picker(view).props.onChange({target:{value:JSON.stringify(['p','m'])}});assert.deepEqual(JSON.parse(p.calls[2].body),{useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'});
+ await picker(view).props.onChange({target:{value:''}});await settle();assert.deepEqual(JSON.parse(p.calls[1].body),{useCustomModel:false,enhanceProvider:'',enhanceModel:''});
+ await settle();view=p.render();assert.equal(picker(view).props.disabled,false);await picker(view).props.onChange({target:{value:JSON.stringify(['p','m'])}});await settle();assert.deepEqual(JSON.parse(p.calls[2].body),{useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'});
 });
 
 test('saved shortcut enablement immediately updates active command gate',async()=>{const p=panel([ok({...defaults,shortcutEnabled:false}),ok({...defaults,shortcutEnabled:true})]);p.render();await settle();const box=p.nodes(p.render()).find(n=>n.props.key==='shortcutEnabled').children[0];box.props.onChange({target:{checked:true}});await settle();assert.equal(p.hooks.taskStore.shortcutAllowed(),true);});

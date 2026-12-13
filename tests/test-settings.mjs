@@ -47,11 +47,25 @@ test('reject a mixed patch atomically when a switch has the wrong type', async (
   assert.equal(body.code, 'BAD_REQUEST');
 });
 
-test('reject counts above per-type host limits', async () => {
+test('accept large attachment counts and reject invalid counts atomically', async () => {
   let writes = 0;
-  const body = await fixture(() => { writes++; })({ contextImageCount: 5, contextFileCount: 3 });
-  assert.equal(writes, 0);
-  assert.equal(body.code, 'BAD_REQUEST');
+  const request = fixture(() => { writes++; });
+  const accepted = await request({ contextImageCount: 1234, composerImageCount: 56, contextFileCount: 789, composerFileCount: 10000 });
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.values.composerFileCount, 10000);
+  assert.equal(writes, 1);
+  for (const patch of [{ contextImageCount: -1 }, { composerImageCount: 1.5 }, { contextFileCount: '3' }, { composerFileCount: Number.MAX_SAFE_INTEGER + 1 }]) {
+    const rejected = await request(patch);
+    assert.equal(rejected.code, 'BAD_REQUEST');
+  }
+  assert.equal(writes, 1);
+});
+
+test('stored counts above the former caps survive subsequent reads', async () => {
+  const counts = { contextImageCount: 123, contextFileCount: 456, composerImageCount: 789, composerFileCount: 1000 };
+  const ctx = { fiber: { entry: { options: { config: counts } } }, get: () => undefined };
+  const body = await (await handleSettings(ctx, resolveConfig({}), new Request(endpoint))).json();
+  for (const [key, value] of Object.entries(counts)) assert.equal(body.values[key], value);
 });
 
 test('surface a refused write without reporting success', async () => {

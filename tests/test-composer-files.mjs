@@ -35,3 +35,16 @@ test('image reader honours aggregate byte limit and ignores ordinary files', asy
   assert.equal(result.images[0].data, 'YWJj');
   assert.equal(result.skipped, 1);
 });
+
+test('readers honour chosen counts above old caps and preserve more than eight names', async () => {
+  const entries = Array.from({length:12},(_,i)=>({kind:'file',file:new File(['x'],`notes-${i}.txt`,{type:'text/plain'})}));
+  const files = await api.readComposerFiles(owner(...entries),null,entries.map((_,i)=>String(i)),{values:{composerFiles:true,composerFileCount:12},fileLimits:{maxFilesPerMessage:2,maxFileNames:8}});
+  assert.equal(files.files.length,12);assert.equal(files.names.length,12);assert.equal(files.skipped,0);
+  const names = await api.readComposerFiles(owner(...entries),null,[],{values:{composerFiles:false}});
+  assert.equal(names.names.length,12);assert.equal(names.files.length,0);
+  const images = entries.map((_,i)=>({kind:'image',file:new File(['x'],`image-${i}.png`,{type:'image/png'})}));
+  const result = await api.readComposerImages(owner(...images),null,[],{referenceImages:true,maxImagesPerMessage:12});
+  assert.equal(result.images.length,12);assert.equal(result.skipped,0);
+  const limited = await api.readComposerImages(owner(...images),null,[],{referenceImages:true,maxImagesPerMessage:5});
+  assert.equal(limited.images.length,5);assert.equal(limited.skipped,7);
+});

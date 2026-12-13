@@ -5,14 +5,11 @@
 /** Published composer file policy; the client mirrors it as a fallback. */
 export const ATTACHMENT_FILE_POLICY = Object.freeze({
   maxFileBytes: 5 * 1024 * 1024,
-  maxFilesPerMessage: 2,
   textPreviewChars: 6000,
-  maxFileNames: 8,
 });
 
 const DEFAULT_IMAGE_LIMITS = Object.freeze({
   maxImageBytes: 5000000,
-  maxImagesPerMessage: 4,
   maxMessageImageBytes: 10000000,
 });
 
@@ -25,7 +22,6 @@ export function readAttachmentImageLimits(imageLimits) {
   const source = imageLimits ?? {};
   return {
     maxImageBytes: readLimit(source.maxImageBytes, DEFAULT_IMAGE_LIMITS.maxImageBytes),
-    maxImagesPerMessage: readLimit(source.maxImagesPerMessage, DEFAULT_IMAGE_LIMITS.maxImagesPerMessage),
     maxMessageImageBytes: readLimit(source.maxMessageImageBytes, DEFAULT_IMAGE_LIMITS.maxMessageImageBytes),
   };
 }

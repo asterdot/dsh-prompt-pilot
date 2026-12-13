@@ -87,9 +87,9 @@ export function optionalBoolean(value, fallback) {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-function boundedCount(value, fallback, max) {
+function attachmentCount(value, fallback) {
   const number = Number(value);
-  return Number.isFinite(number) ? Math.max(0, Math.min(max, Math.floor(number))) : fallback;
+  return Number.isSafeInteger(Math.floor(number)) ? Math.max(0, Math.floor(number)) : fallback;
 }
 
 /**
@@ -116,10 +116,10 @@ export function resolveConfig(raw) {
     contextFileContents: optionalBoolean(source.contextFileContents, DEFAULTS.contextFileContents),
     composerImages: optionalBoolean(source.composerImages ?? source.referenceImages, DEFAULTS.composerImages),
     composerFiles: optionalBoolean(source.composerFiles ?? source.referenceFiles, DEFAULTS.composerFiles),
-    contextImageCount: boundedCount(source.contextImageCount, DEFAULTS.contextImageCount, 4),
-    contextFileCount: boundedCount(source.contextFileCount, DEFAULTS.contextFileCount, 2),
-    composerImageCount: boundedCount(source.composerImageCount, DEFAULTS.composerImageCount, 4),
-    composerFileCount: boundedCount(source.composerFileCount, DEFAULTS.composerFileCount, 2),
+    contextImageCount: attachmentCount(source.contextImageCount, DEFAULTS.contextImageCount),
+    contextFileCount: attachmentCount(source.contextFileCount, DEFAULTS.contextFileCount),
+    composerImageCount: attachmentCount(source.composerImageCount, DEFAULTS.composerImageCount),
+    composerFileCount: attachmentCount(source.composerFileCount, DEFAULTS.composerFileCount),
     referenceImages: optionalBoolean(source.referenceImages, DEFAULTS.referenceImages),
     referenceFiles: optionalBoolean(source.referenceFiles, source.composerFiles ?? DEFAULTS.referenceFiles),
     shortcutEnabled: optionalBoolean(source.shortcutEnabled, DEFAULTS.shortcutEnabled),

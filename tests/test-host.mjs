@@ -33,8 +33,8 @@ test('resolveConfig clamps extremes and keeps defaults', () => {
   assert.equal(config.composerFiles, false);
   assert.equal(resolveConfig({ referenceFiles: true }).composerFiles, true);
   assert.equal(config.composerImageCount, 2);
-  assert.equal(resolveConfig({ composerFileCount: 9, contextImageCount: -2 }).composerFileCount, 2);
-  assert.equal(resolveConfig({ contextImageCount: 9 }).contextImageCount, 4);
+  assert.equal(resolveConfig({ composerFileCount: 9, contextImageCount: -2 }).composerFileCount, 9);
+  assert.equal(resolveConfig({ contextImageCount: 9 }).contextImageCount, 9);
   assert.equal(resolveConfig({ composerFileCount: 9, contextImageCount: -2 }).contextImageCount, 0);
   const wild = resolveConfig({ maxDraftChars: 10 ** 9, maxOutputTokens: -5, ruleSet: 'nope', timeoutMs: 10 ** 9 });
   assert.equal(wild.maxDraftChars, 200000);

@@ -23,6 +23,34 @@ test('mixed images retain distinct source sections',async()=>{
  assert.equal(parts.indexOf(current),parts.findIndex(p=>p.text?.startsWith('COMPOSER IMAGES:'))+1);
  assert.equal(parts.indexOf(old),parts.findIndex(p=>p.text?.startsWith('HISTORY IMAGES:'))+1);
 });
+test('enhancement admits twelve items per source without old count or filename caps',async()=>{
+ const {handle}=await import('../host/handle.js');const {resolveConfig}=await import('../host/config.js');let call;
+ const content=Array.from({length:12},(_,i)=>[{type:'image',url:`https://example.invalid/history-${i}.png`},{type:'file',name:`history-${i}.txt`,textPreview:`history body ${i}`}]).flat();
+ const attachments={imageLimits:{maxImagesPerMessage:4},saveImage:async({name})=>({name}),readImageRequest:async ref=>({type:'image',url:ref.name})};
+ const scope={get:name=>name==='attachments'?attachments:name==='agentDefaultModel'?{currentSelection:()=>({provider:'p',model:'m'})}:undefined,
+ sessions:{get:()=>({deriveMessages:()=>[{role:'user',content}]})},
+ llm:{listProviders:()=>[{id:'p'}],resolveModelInfo:async()=>({context:{contextWindow:128000}}),prepareCall:async()=>({config:{},stream:request=>{call=request;return {async *[Symbol.asyncIterator](){yield {type:'text-delta',text:'ENHANCED\nReview all attached evidence against the requirements'};yield {type:'finish',reason:{kind:'stop'}};}}}})}};
+ const config=resolveConfig({contextEnabled:true,contextImages:true,contextFileContents:true,composerImages:true,composerFiles:true,contextImageCount:12,contextFileCount:12,composerImageCount:12,composerFileCount:12});
+ const images=Array.from({length:12},(_,i)=>({name:`draft-${i}.png`,mediaType:'image/png',data:'eA=='}));
+ const files=Array.from({length:12},(_,i)=>({name:`draft-${i}.txt`,mediaType:'text/plain',textPreview:`draft body ${i}`}));
+ const out=await (await handle(scope,config,new Request('http://x/api/prompt-pilot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId:'s',draft:'Review evidence',images,files,fileNames:files.map(file=>file.name)})}),null,new Map())).json();
+ assert.equal(out.ok,true);assert.equal(out.imagesUsed,12);assert.equal(out.filesUsed,12);assert.equal(out.contextImagesUsed,12);assert.equal(out.contextFilesUsed,12);assert.equal(out.contextFileNames,12);assert.equal(out.imagesSkipped,0);assert.equal(out.filesSkipped,0);
+ const parts=call.messages[0].content;assert.equal(parts.filter(part=>part.type==='image').length,24);
+ const text=parts.filter(part=>part.type==='text').map(part=>part.text).join('\n');assert.match(text,/draft-11\.txt/u);assert.match(text,/history-11\.txt/u);assert.match(text,/draft body 11/u);assert.match(text,/history body 11/u);
+});
+test('history filenames remain available when historical file content is off',async()=>{
+ const {handle}=await import('../host/handle.js');const {resolveConfig}=await import('../host/config.js');let call;
+ const scope={get:name=>name==='agentDefaultModel'?{currentSelection:()=>({provider:'p',model:'m'})}:undefined,
+  sessions:{get:()=>({deriveMessages:()=>[{role:'user',content:[{type:'text',text:'review the current plan'},{type:'file',name:'plan-notes.md',textPreview:'PRIVATE_FILE_BODY_SENTINEL'}]}]})},
+  llm:{listProviders:()=>[{id:'p'}],resolveModelInfo:async()=>({context:{contextWindow:128000}}),prepareCall:async()=>({config:{},stream:request=>{call=request;return {async *[Symbol.asyncIterator](){yield {type:'text-delta',text:'ENHANCED\nReview the current plan against its requirements'};yield {type:'finish',reason:{kind:'stop'}};}}}})}};
+ const config=resolveConfig({contextEnabled:true,contextFileContents:false});
+ const out=await (await handle(scope,config,new Request('http://x/api/prompt-pilot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId:'s',draft:'Review current plan'})}),null,new Map())).json();
+ assert.equal(out.ok,true);const text=call.messages[0].content.filter(part=>part.type==='text').map(part=>part.text).join('\n');
+ assert.match(text,/HISTORY FILE NAMES:.*plan-notes\.md/u);assert.doesNotMatch(text,/PRIVATE_FILE_BODY_SENTINEL/u);
+ const noContext=resolveConfig({contextEnabled:false,contextFileContents:false});
+ const out2=await (await handle(scope,noContext,new Request('http://x/api/prompt-pilot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId:'s',draft:'Review current plan'})}),null,new Map())).json();
+ assert.equal(out2.ok,true);const text2=call.messages[0].content.filter(part=>part.type==='text').map(part=>part.text).join('\n');assert.doesNotMatch(text2,/plan-notes\.md|PRIVATE_FILE_BODY_SENTINEL/u);
+});
 const s=await readFile(new URL('../client.js',import.meta.url),'utf8');
 const a=s.indexOf('const bytesToBase64'),b=s.indexOf('const taskStore',a);
 const {readComposerFiles}=vm.runInNewContext(s.slice(a,b)+';({readComposerFiles})',{TextDecoder,Uint8Array,btoa});
@@ -32,4 +60,3 @@ const {handle}=await import('../host/handle.js');const {handleSettings}=await im
 const scope={fiber:{entry:{options}},get:name=>name==='settings'?{update:async(_,patch)=>Object.assign(options.config,patch)}:name==='agentDefaultModel'?{currentSelection:()=>({provider:'p',model:'m'})}:undefined,sessions:{get:()=>({deriveMessages:()=>[{role:'user',content:'UNIQUE_CONTEXT_SENTINEL'}]})},llm:{listProviders:()=>[{id:'p'}],resolveModelInfo:async()=>({context:{contextWindow:128000}}),prepareCall:async()=>({config:{},stream:call=>{calls.push(call);return {async *[Symbol.asyncIterator](){yield {type:'text-delta',text:'ENHANCED\nProduce a clear actionable request'};yield {type:'finish',kind:'stop'};}}}})}};
 for(const patch of [{referenceContext:false},{referenceContext:true},{contextEnabled:false,referenceContext:true}]){await handleSettings(scope,boot,new Request('http://x/api/prompt-pilot/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(patch)}));const values=(await (await handleSettings(scope,boot,new Request('http://x/api/prompt-pilot/settings'))).json()).values;const out=await (await handle(scope,boot,new Request('http://x/api/prompt-pilot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId:'s',draft:'improve request'})}),null,new Map())).json();assert.equal(out.ok,true);assert.equal(JSON.stringify(calls.at(-1)).includes('UNIQUE_CONTEXT_SENTINEL'),values.contextEnabled);}
 });
-

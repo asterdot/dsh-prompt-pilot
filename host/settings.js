@@ -108,8 +108,7 @@ export function readPreferences(ctx, namespace, config) {
   };
   const count = (key, fallback) => {
     const value = stored?.[key];
-    const max = key.toLowerCase().includes('image') ? 4 : 2;
-    return Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : fallback;
+    return Number.isSafeInteger(value) && value >= 0 ? value : fallback;
   };
   return {
     useCustomModel: pick('useCustomModel', config.useCustomModel),
@@ -195,7 +194,7 @@ export async function handleSettings(ctx, config, request) {
   for (const key of SETTING_KEYS) {
     if (!Object.hasOwn(input, key)) continue;
     const value = input[key];
-    if ((key.endsWith('Count') ? typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > (key.toLowerCase().includes('image') ? 4 : 2) : typeof value !== typeof config[key]) || (key === 'ruleSet' && !RULE_SET_VALUES.has(value))) {
+    if ((key.endsWith('Count') ? !Number.isSafeInteger(value) || value < 0 : typeof value !== typeof config[key]) || (key === 'ruleSet' && !RULE_SET_VALUES.has(value))) {
       return failure('BAD_REQUEST', '设置项无效：' + key);
     }
     patch[key] = typeof value === 'string' ? value.trim() : value;

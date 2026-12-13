@@ -232,8 +232,8 @@ window.__ModuleLoader__.load({
       'context.composerFiles': '随提示词发送文件',
       'context.includeImages': '草稿图片内容',
       'context.includeFileContents': '草稿文件内容',
-      'context.imageCount': '数量上限',
-      'context.fileCount': '数量上限',
+      'context.imageCount': '图片数上限',
+      'context.fileCount': '文件数上限',
       'context.enabled': '参考本会话',
       'context.images': '历史图片内容',
       'context.files': '历史文件内容',
@@ -298,9 +298,11 @@ window.__ModuleLoader__.load({
       "prefs.context": "参考会话文字",
       "prefs.contextHint": "参考此前的文字消息。历史图片和文件可单独开启。",
       "prefs.images": "参考草稿图片",
-      "prefs.imagesHint": "开启后，本次附上的图片会交给模型。",
+      "prefs.imagesHint": "数量可自行设置，0 表示不发送图片。单张及总大小受附件服务限制。",
       "prefs.files": "读取附件内容",
-      "prefs.filesHint": "开启后发送文件内容或文本预览，关闭时只发送文件名；数量上限为 0 表示不发送内容。",
+      "prefs.filesHint": "每个文件不超过 5 MiB。关闭后仍会参考文件名；设为 0 时不发送内容。",
+      "context.imagesHint": "数量可自行设置，0 表示不发送历史图片。",
+      "context.filesHint": "设为 0 时不读取内容；关闭后仍会参考文件名（参考会话开启时）。",
       "prefs.privacy": "参考范围",
       "prefs.shortcut": "键盘操作",
       "prefs.enabled": "使用快捷键",
@@ -332,8 +334,8 @@ window.__ModuleLoader__.load({
       'context.composerFiles': 'Composer files',
       'context.includeImages': 'Draft image content',
       'context.includeFileContents': 'Draft file content',
-      'context.imageCount': 'Limit',
-      'context.fileCount': 'Limit',
+      'context.imageCount': 'Image limit',
+      'context.fileCount': 'File limit',
       'context.enabled': 'Use conversation context',
       'context.images': 'Historical image content',
       'context.files': 'Historical file content',
@@ -398,9 +400,11 @@ window.__ModuleLoader__.load({
       "prefs.context": "Include earlier messages",
       "prefs.contextHint": "Use earlier text messages from this conversation only; historical images and files are controlled by the two switches below.",
       "prefs.images": "Include draft images",
-      "prefs.imagesHint": "Allow the model to read images attached to this draft.",
+      "prefs.imagesHint": "Choose any image count; 0 sends no images. Per-image and total size follow attachment service limits.",
       "prefs.files": "Read attached files",
-      "prefs.filesHint": "When on, file content or a text preview is sent; when off, only file names are sent. A limit of 0 sends no content.",
+      "prefs.filesHint": "Each file is limited to 5 MiB. Names are still included when off; 0 sends no content.",
+      "context.imagesHint": "Choose any image count; 0 sends no historical images.",
+      "context.filesHint": "0 reads no content; names are still included when off and conversation context is on.",
       "prefs.privacy": "Sources",
       "prefs.shortcut": "Keyboard controls",
       "prefs.enabled": "Enable shortcut",
@@ -611,7 +615,7 @@ window.__ModuleLoader__.load({
         if (entry?.kind !== 'image') continue;
         const file = entry.file;
         try {
-          if (images.length >= limitOr(limits.maxImagesPerMessage, 4) || !file?.type?.startsWith('image/')) throw Error('Image not admitted');
+          if (images.length >= limitOr(limits.maxImagesPerMessage, 2) || !file?.type?.startsWith('image/')) throw Error('Image not admitted');
           const bytes = await readBoundedComposerBytes(file, Math.min(remaining, limitOr(limits.maxImageBytes, 5000000)));
           remaining -= bytes.length;
           images.push({ name: safeComposerFileName(file.name), mediaType: file.type, data: bytesToBase64(bytes) });
@@ -661,10 +665,9 @@ window.__ModuleLoader__.load({
         const name = safeComposerFileName(file.name);
         const fileContents = policy?.values?.composerFiles ?? policy?.values?.referenceFiles;
         const namesOnly = fileContents !== true;
-        if (names.length < limitOr(limits.maxFileNames, 8)) names.push(name);
-        else if (namesOnly) skipped++;
+        names.push(name);
         if (namesOnly) continue;
-        if (files.length >= Math.min(limitOr(limits.maxFilesPerMessage, 2), limitOr(policy?.values?.composerFileCount, 2))) { skipped++; continue; }
+        if (files.length >= limitOr(policy?.values?.composerFileCount, 2)) { skipped++; continue; }
         try {
           const bytes = await readBoundedComposerBytes(file, limitOr(limits.maxFileBytes, 5242880));
           const mediaType = file.type || 'application/octet-stream';
@@ -1066,7 +1069,7 @@ window.__ModuleLoader__.load({
             const live = attachmentIds?.length ? await readComposerPolicy(controller.signal) : null;
             controller.signal.throwIfAborted();
             const [imageResult, fileResult] = await Promise.all([
-              readComposerImages(conversation, inputActions, attachmentIds, { ...live?.imageLimits, maxImagesPerMessage:Math.min(limitOr(live?.imageLimits?.maxImagesPerMessage,4),limitOr(live?.values?.composerImageCount,2)), referenceImages: (live?.values?.composerImages ?? live?.values?.referenceImages) === true }),
+              readComposerImages(conversation, inputActions, attachmentIds, { ...live?.imageLimits, maxImagesPerMessage:limitOr(live?.values?.composerImageCount,2), referenceImages: (live?.values?.composerImages ?? live?.values?.referenceImages) === true }),
               readComposerFiles(conversation, inputActions, attachmentIds, live),
             ]);
             controller.signal.throwIfAborted();
@@ -1274,9 +1277,7 @@ window.__ModuleLoader__.load({
     /** Composer file policy used only when the settings route cannot be read. */
     const FALLBACK_FILE_POLICY = {
       maxFileBytes: 5 * 1024 * 1024,
-      maxFilesPerMessage: 2,
       textPreviewChars: 6000,
-      maxFileNames: 8,
     };
 
     /** Whether a value behaves like the host shortcuts service. */
@@ -1441,12 +1442,14 @@ window.__ModuleLoader__.load({
       const [data,setData] = useState(null), [issue,setIssue] = useState(null), [attempt,reload] = useState(0);
       const [notice,report] = useState(''), [models,setModels] = useState(null), [recording,record] = useState(false);
       const [bindingError,setBindingError] = useState(''), [confirming,setConfirming] = useState(false);
-      const life = useRef(null), writing = useRef(false);
+      const [countDrafts,setCountDrafts] = useState({});
+      const life = useRef(null), saveQueue = useRef(Promise.resolve()), pendingWrites = useRef(0);
+      const optimistic = useRef({}), confirmed = useRef(null), writeId = useRef(0), lastWriteFailed = useRef(false);
       const shortcut = useShortcutBinding(getShortcuts,t);
       useEffect(() => {
         const ctl = new AbortController(); life.current = ctl;
         setIssue(null); report(''); setModels(null);
-        preferencesRequest(ctl.signal).then(x=>{if(!ctl.signal.aborted)setData(x)},err=>{if(!ctl.signal.aborted)setIssue({message:err.message})});
+        preferencesRequest(ctl.signal).then(x=>{if(!ctl.signal.aborted){confirmed.current=x.values;optimistic.current={};setData(x)}},err=>{if(!ctl.signal.aborted)setIssue({message:err.message})});
         (async () => {
           let groups;
           try {
@@ -1464,13 +1467,39 @@ window.__ModuleLoader__.load({
         return ()=>ctl.abort();
       },[attempt]);
       async function save(patch) {
-        if(writing.current || !life.current || life.current.signal.aborted)return;
-        const {signal}=life.current; writing.current=true; report('saving');setIssue(null);
-        try {const result=await preferencesRequest(signal,patch); if(!signal.aborted){setData(prev=>({...prev,values:{...prev.values,...result.values}})); taskStore.setShortcutAllowed(result.values.shortcutEnabled === true); report('saved');}}
-        catch(err){if(!signal.aborted){report('');setIssue({message:err.message,patch});}}
-        finally {writing.current=false;}
+        if(!life.current || life.current.signal.aborted)return;
+        const {signal}=life.current, requested={...patch}, id=++writeId.current;
+        for(const [key,value] of Object.entries(requested))optimistic.current[key]={value,id};
+        pendingWrites.current++;lastWriteFailed.current=false;report('saving');setIssue(null);
+        setData(prev=>prev?({...prev,values:{...prev.values,...requested}}):prev);
+        const queued=saveQueue.current.catch(()=>{}).then(async()=>{
+          if(signal.aborted)return;
+          try {
+            const result=await preferencesRequest(signal,requested);
+            if(signal.aborted)return;
+            confirmed.current={...confirmed.current,...requested};
+            for(const key of Object.keys(requested))if(optimistic.current[key]?.id===id)delete optimistic.current[key];
+            const pending=Object.fromEntries(Object.entries(optimistic.current).map(([key,item])=>[key,item.value]));
+            setData(prev=>({...prev,values:{...prev.values,...result.values,...pending}}));
+            taskStore.setShortcutAllowed((pending.shortcutEnabled??confirmed.current.shortcutEnabled)===true);
+          } catch(err) {
+            if(!signal.aborted){
+              const failedPatch=Object.fromEntries(Object.keys(requested).filter(key=>optimistic.current[key]?.id===id).map(key=>[key,requested[key]]));
+              for(const key of Object.keys(failedPatch))delete optimistic.current[key];
+              const pending=Object.fromEntries(Object.entries(optimistic.current).map(([key,item])=>[key,item.value]));
+              setData(prev=>prev?({...prev,values:{...prev.values,...confirmed.current,...pending}}):prev);
+              taskStore.setShortcutAllowed((pending.shortcutEnabled??confirmed.current?.shortcutEnabled)===true);
+              if(Object.keys(failedPatch).length){lastWriteFailed.current=true;setIssue({message:err.message,patch:failedPatch});}
+            }
+          }
+        }).finally(()=>{
+          pendingWrites.current=Math.max(0,pendingWrites.current-1);
+          if(!signal.aborted&&pendingWrites.current===0)report(lastWriteFailed.current?'':'saved');
+        });
+        saveQueue.current=queued;
+        return queued;
       }
-      const values=data?.values ? {contextEnabled:data.values.referenceContext??true,composerImages:data.values.referenceImages??false,composerFiles:data.values.referenceFiles??false,contextImages:false,contextFileContents:false,referenceContext:true,referenceImages:false,referenceFiles:false,shortcutEnabled:false,...data.values} : null, busy=notice==='saving';
+      const values=data?.values ? {contextEnabled:data.values.referenceContext??true,composerImages:data.values.referenceImages??false,composerFiles:data.values.referenceFiles??false,contextImages:false,contextFileContents:false,referenceContext:true,referenceImages:false,referenceFiles:false,shortcutEnabled:false,...data.values} : null;
       // The settings page can be mounted on its own; make sure the stylesheet
       // exists before any of this markup paints.
       ensureStyles();
@@ -1484,15 +1513,21 @@ window.__ModuleLoader__.load({
         h('span',{className:'dsh-pp-switchTrack','aria-hidden':'true'}),
         h('span',{className:'dsh-pp-toggleCopy'},h('span',{className:'dsh-pp-toggleTitle'},tr(title)),hint&&h('span',{className:'dsh-pp-hint'},tr(hint))));
       const row=(...children)=>h('div',{className:'dsh-pp-row'},...children);
-      const countControl=(labelKey,value,max,commit)=>h('div',{className:'dsh-pp-count'},
+      const countControl=(labelKey,value,patchKey,commit)=>h('div',{className:'dsh-pp-count'},
         h('span',null,tr(labelKey)),
-        h('input',{type:'number',className:'dsh-pp-countInput',inputMode:'numeric',min:0,max,step:1,value,'aria-label':tr(labelKey),onChange:e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=max)commit(n)}}));
+        h('input',{type:'number',className:'dsh-pp-countInput',inputMode:'numeric',min:0,step:1,value:Object.hasOwn(countDrafts,patchKey)?countDrafts[patchKey]:value,'aria-label':tr(labelKey),onChange:e=>{
+          const raw=e.target.value;
+          if(raw===''||!/^\d+$/u.test(raw)){setCountDrafts(prev=>({...prev,[patchKey]:raw}));return;}
+          const n=Number(raw);
+          if(Number.isSafeInteger(n)&&n>=0){setCountDrafts(prev=>{const next={...prev};delete next[patchKey];return next;});commit(n);}
+          else setCountDrafts(prev=>({...prev,[patchKey]:raw}));
+        },onBlur:()=>setCountDrafts(prev=>{if(!Object.hasOwn(prev,patchKey))return prev;const next={...prev};delete next[patchKey];return next;})}));
       // One source per row: switch and copy on the left, its limit in the right
       // rail, so a count never drifts onto a second line.
-      const source=(key,title,hint,countKey,countValue,max,patchKey)=>row(
+      const source=(key,title,hint,countKey,countValue,patchKey)=>row(
         toggle(key,title,hint),
-        values[key] ? h('div',{className:'dsh-pp-rail'},countControl(countKey,countValue,max,n=>save({[patchKey]:n}))) : null);
-      const fieldset=(legendKey,...children)=>h('fieldset',{className:'dsh-pp-fieldset',disabled:busy},h('legend',{className:'dsh-pp-sr'},tr(legendKey)),...children);
+        values[key] ? h('div',{className:'dsh-pp-rail'},countControl(countKey,countValue,patchKey,n=>save({[patchKey]:n}))) : null);
+      const fieldset=(legendKey,...children)=>h('fieldset',{className:'dsh-pp-fieldset'},h('legend',{className:'dsh-pp-sr'},tr(legendKey)),...children);
       const selectRow=(labelKey,hint,value,onChange,choices,disabled=false)=>row(
         h('div',{className:'dsh-pp-rowLabel'},h('span',{className:'dsh-pp-toggleTitle'},tr(labelKey)),hint&&h('span',{className:'dsh-pp-hint'},hint)),
         h('div',{className:'dsh-pp-rail'},h('span',{className:'dsh-pp-selectWrap'},h('select',{className:'dsh-pp-select','aria-label':tr(labelKey),value,onChange:e=>onChange(e.target.value),disabled},choices))));
@@ -1522,10 +1557,10 @@ window.__ModuleLoader__.load({
           fieldset('context.group',
             row(toggle('contextEnabled','context.enabled','contextHint')),
             values.contextEnabled&&h('div',{className:'dsh-pp-sub'},
-              source('contextImages','context.images',null,'context.imageCount',values.contextImageCount??2,4,'contextImageCount'),
-              source('contextFileContents','context.files',null,'context.fileCount',values.contextFileCount??2,2,'contextFileCount'))),
-          fieldset('composer.images',source('composerImages','context.includeImages',null,'context.imageCount',values.composerImageCount??2,4,'composerImageCount')),
-          fieldset('composer.files',source('composerFiles','context.includeFileContents','filesHint','context.fileCount',values.composerFileCount??2,2,'composerFileCount'))),
+              source('contextImages','context.images','context.imagesHint','context.imageCount',values.contextImageCount??2,'contextImageCount'),
+              source('contextFileContents','context.files','context.filesHint','context.fileCount',values.contextFileCount??2,'contextFileCount'))),
+          fieldset('composer.images',source('composerImages','context.includeImages','imagesHint','context.imageCount',values.composerImageCount??2,'composerImageCount')),
+          fieldset('composer.files',source('composerFiles','context.includeFileContents','filesHint','context.fileCount',values.composerFileCount??2,'composerFileCount'))),
         values&&h('div',{className:'dsh-pp-group'},
           h('h3',{className:'dsh-pp-groupTitle'},tr('group.controls')),
           fieldset('shortcut',
@@ -1700,5 +1735,3 @@ window.__ModuleLoader__.load({
     };
   },
 });
-
-
