@@ -6,7 +6,7 @@
 export const RULE_SET_LEGACY = 'legacy';
 export const RULE_SET_INTENT_FIRST = 'intent-first';
 export const RULE_SET_WORKBUDDY = 'workbuddy';
-export const RULE_SET_VALUES = new Set([RULE_SET_LEGACY, RULE_SET_INTENT_FIRST, RULE_SET_WORKBUDDY]);
+export const RULE_SET_VALUES = new Set([RULE_SET_WORKBUDDY, RULE_SET_LEGACY, RULE_SET_INTENT_FIRST]);
 
 /** Exact routes the browser half talks to. */
 export const ROUTE_PATH = '/api/prompt-pilot';

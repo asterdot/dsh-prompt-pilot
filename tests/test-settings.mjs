@@ -84,3 +84,25 @@ test('full settings identify the feedback repository; composer reads omit metada
   assert.equal(Object.hasOwn(compact, 'about'), false);
   assert.equal(Object.hasOwn(compact, 'changelog'), false);
 });
+
+test('live host value cells update style, switch and count without restarting',async()=>{
+  let style='intent-first';
+  const config={ruleSet:{get:()=>style},contextEnabled:{get:()=>false},composerImageCount:{get:()=>9}};
+  const ctx={fiber:{entry:{options:{config}}},get:()=>undefined};
+  const read=async()=> (await (await handleSettings(ctx,resolveConfig({}),new Request(endpoint+'?scope=composer'))).json()).values;
+  const first=await read();
+  assert.equal(first.ruleSet,'intent-first');assert.equal(first.contextEnabled,false);assert.equal(first.composerImageCount,9);
+  style='legacy';assert.equal((await read()).ruleSet,'legacy');
+  style='invalid';assert.equal((await read()).ruleSet,'workbuddy');
+  config.ruleSet={get(){throw Error('unavailable')}};
+  assert.equal((await read()).ruleSet,'workbuddy');
+});
+
+test('the newest release notes match the manifest and include both interface languages',async()=>{
+  const full=await fixture(()=>assert.fail('unexpected write'))();
+  const [current]=full.changelog;
+  assert.equal(current.version,full.about.version);
+  assert.ok(current.items.some(item=>/[一-鿿]/u.test(item)));
+  assert.ok(current.itemsEn.length>0);
+  assert.ok(current.itemsEn.every(item=>!/[一-鿿]/u.test(item)));
+});

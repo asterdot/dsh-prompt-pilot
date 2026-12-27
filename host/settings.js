@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RULE_SET_VALUES } from './config.js';
+import { DEFAULTS, RULE_SET_VALUES } from './config.js';
 import { ATTACHMENT_FILE_POLICY, readAttachmentImageLimits } from './attachments.js';
 
 /** The volatile keys this plugin exposes to the settings page. */
@@ -65,7 +65,7 @@ export function readAbout(root) {
   }
 }
 
-/** Parse CHANGELOG.md into entries; the Chinese block carries the items. */
+/** Parse each release in both languages while preserving the original items field. */
 export function readChangelog(root) {
   const base = root ?? packageRoot();
   try {
@@ -74,19 +74,15 @@ export function readChangelog(root) {
     for (const section of text.split(/^## /mu).slice(1)) {
       const lines = section.split(/\r?\n/u);
       const version = (lines.shift() ?? '').trim();
-      let inChinese = false;
-      const items = [];
+      const items = [], itemsEn = [];
+      let list;
       for (const line of lines) {
-        const trimmed = line.trim();
-        if (/^\*\*中文\*\*$/u.test(trimmed)) {
-          inChinese = true;
-          continue;
-        }
-        if (/^\*\*English\*\*$/u.test(trimmed)) break;
-        if (!inChinese) continue;
-        if (/^-\s+/u.test(trimmed)) items.push(trimmed.replace(/^-\s+/u, '').replace(/\*\*/gu, '').trim());
+        const text = line.trim();
+        if (text === '**中文**') list = items;
+        else if (text === '**English**') list = itemsEn;
+        else if (list && /^-\s+/u.test(text)) list.push(text.replace(/^-\s+/u, '').replace(/\*\*/gu, '').trim());
       }
-      if (version.length > 0 && items.length > 0) entries.push({ version, items });
+      if (version && items.length) entries.push({ version, items, itemsEn });
     }
     return entries;
   } catch {
@@ -99,15 +95,23 @@ export function readPreferences(ctx, namespace, config) {
   // DSH projects acknowledged volatile changes onto this entry. Read it on
   // every request: the activation config can predate the user's last save.
   const stored = ctx?.fiber?.entry?.options?.config;
+  const current = (key) => {
+    try {
+      const value = stored?.[key];
+      return typeof value?.get === 'function' ? value.get() : value;
+    } catch {
+      return undefined;
+    }
+  };
   const pick = (key, fallback) => {
-    const value = stored?.[key];
+    const value = current(key);
     if (value === undefined || value === null) return fallback;
     if (typeof fallback === 'boolean') return typeof value === 'boolean' ? value : fallback;
     if (key === 'ruleSet') return RULE_SET_VALUES.has(value) ? value : fallback;
     return typeof value === 'string' ? value : fallback;
   };
   const count = (key, fallback) => {
-    const value = stored?.[key];
+    const value = current(key);
     return Number.isSafeInteger(value) && value >= 0 ? value : fallback;
   };
   return {
@@ -127,7 +131,7 @@ export function readPreferences(ctx, namespace, config) {
     referenceFiles: pick('referenceFiles', config.referenceFiles),
     referenceContext: pick('referenceContext', config.referenceContext),
     shortcutEnabled: pick('shortcutEnabled', config.shortcutEnabled),
-    ruleSet: pick('ruleSet', config.ruleSet),
+    ruleSet: pick('ruleSet', RULE_SET_VALUES.has(config.ruleSet) ? config.ruleSet : DEFAULTS.ruleSet),
   };
 }
 

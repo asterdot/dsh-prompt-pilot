@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Prompt Pilot",
-    "description": "Click the nib to edit a draft or Shift + click to preview a WorkBuddy-style rewrite. Adapts to questions, debugging, writing and development. Supports undo and never sends a message."
+    "description": "Click the nib to rewrite your draft in place. WorkBuddy style is the default. Undo with another click. Messages stay unsent."
   }
 }

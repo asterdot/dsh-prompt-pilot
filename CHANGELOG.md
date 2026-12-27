@@ -1,5 +1,21 @@
 # 变更记录 · Changelog
 
+## 2.4.1
+
+**中文**
+
+- 默认使用 WorkBuddy 风格。单击笔尖直接优化，处理中可停止，完成后可撤销。取消 Shift 点击和 Shift + Enter 的单独预览。升级保留已保存的风格。
+- 跟随会话会同时核对服务商和模型，使用与固定模型相同的改写参数。修复聊天推理档位不兼容时只有跟随模式报错的问题。
+- 切换模型还没完成时保留草稿。区分网络连接失败、响应超时和返回中断，便于检查实际使用的服务商。
+- 简化输入栏按钮和详情浮层。设置页集中显示当前风格的说明，分开管理草稿与历史材料，适配窄窗口和深色模式。
+
+**English**
+
+- WorkBuddy is the default. Click once to rewrite, then use the same control to stop or undo. Shift no longer opens a preview. Upgrades preserve saved styles.
+- Follow the provider and model selected in the composer. Rewrites use the same controls as a fixed model, even when the chat has a different reasoning setting.
+- Keep the draft untouched while the model is switching. Distinguish connection failures, response timeouts and interrupted streams.
+- Simplify composer controls and details. The settings page explains the selected style and separates draft sources from conversation history in wide and narrow layouts.
+
 ## 2.3.0
 
 **中文**

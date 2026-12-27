@@ -1,7 +1,7 @@
 {
   "name": "dsh-prompt-pilot",
-  "version": "2.3.0",
-  "description": "Prompt Pilot for DeepSeek Harness with task-aware editing, on-demand previews, draft recovery and mode suggestions.",
+  "version": "2.4.1",
+  "description": "Prompt Pilot for DeepSeek Harness with one-click, task-aware rewrites, draft recovery and mode suggestions.",
   "type": "module",
   "icon": "icon.svg",
   "repository": {

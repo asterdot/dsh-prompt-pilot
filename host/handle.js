@@ -2,7 +2,7 @@
 // rewrite call, mode-advice extraction, question salvage and the response
 // shape the browser consumes. Every failure exits through one response builder.
 
-import { EnhanceFailure, RULE_SET_WORKBUDDY, resolveConfig } from './config.js';
+import { EnhanceFailure, resolveConfig } from './config.js';
 import { readPreferences } from './settings.js';
 import { messageText, normalizeOutput, parseRewrite, protectRewrite } from './text.js';
 import { analyzeDraft } from './rules/workbuddy.mjs';
@@ -25,8 +25,8 @@ import {
 import { addDraftSkill, isProductInterfaceWork } from './skills.js';
 
 /** One failure response shape for every error path. */
-function fail(code, message) {
-  return Response.json({ ok: false, code, message });
+function fail(code, message, route) {
+  return Response.json({ ok:false, code, message, ...(route ? { model:route.provider + ' / ' + route.model } : {}) });
 }
 
 // Adjacent Han characters work without whitespace. Count a match once, so
@@ -96,14 +96,14 @@ function collectHistory(rows, config, contextWindow) {
 }
 
 /** Map a thrown error onto the response the browser renders. */
-function toFailureResponse(error, signal, config) {
+function toFailureResponse(error, signal, config, route) {
   if (signal.aborted) {
     const timedOut = signal.reason?.name === 'TimeoutError';
     return timedOut
-      ? fail('TIMEOUT', '增强超过 ' + Math.round(config.timeoutMs / 1000) + ' 秒已停止，草稿保持不变。')
+      ? fail('TIMEOUT', '增强超过 ' + Math.round(config.timeoutMs / 1000) + ' 秒已停止，草稿保持不变。', route)
       : fail('ABORTED', '增强已停止，草稿保持不变。');
   }
-  if (error instanceof EnhanceFailure) return fail(error.code, error.message);
+  if (error instanceof EnhanceFailure) return fail(error.code, error.message, route);
   return fail('INTERNAL', '增强失败，草稿保持不变。请检查模型和插件设置。');
 }
 
@@ -130,6 +130,7 @@ export async function handle(scope, config, request, lifetime, windowCache) {
   if (lifetime?.signal instanceof AbortSignal) signals.push(lifetime.signal);
   signals.push(AbortSignal.timeout(effective.timeoutMs));
   const signal = AbortSignal.any(signals);
+  let route;
   try {
     const contentType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
     if (contentType !== 'application/json') return fail('BAD_REQUEST', '增强接口只接受 JSON 请求。');
@@ -145,11 +146,8 @@ export async function handle(scope, config, request, lifetime, windowCache) {
     const sessionId = typeof payload?.sessionId === 'string' ? payload.sessionId : undefined;
     if (sessionId !== undefined && sessionId.length > 200) return fail('BAD_REQUEST', '会话标识无效。');
 
-    // A one-off preview can request the smart editor, never override permissions,
-    // the chosen model, or anything else in the saved preferences.
-    if (payload.preview === true) effective.ruleSet = RULE_SET_WORKBUDDY;
     const profile = analyzeDraft(draft);
-    const route = resolveRoute(scope, sessionId, effective);
+    route = resolveRoute(scope, sessionId, effective, payload?.modelSelection);
     if (route === undefined) return fail('NO_MODEL', '当前没有可用的模型选择，请先在输入栏选择一个模型。');
     const contextWindow = await resolveContextWindow(scope, route, signal, windowCache);
     const rows = effective.contextEnabled ? rankHistory(readDerivedMessages(scope, sessionId), draft, effective) : [];
@@ -305,6 +303,6 @@ export async function handle(scope, config, request, lifetime, windowCache) {
     // The boot config (not the effective one) decides the timeout wording, so a
     // live config edit cannot retroactively change a message about a run that
     // already finished under the old limits.
-    return toFailureResponse(error, signal, config);
+    return toFailureResponse(error, signal, config, route);
   }
 }

@@ -2,13 +2,15 @@
 
 [中文完整说明](README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/asterdot/dsh-prompt-pilot/issues)
 
-Write a draft in the DSH composer, click Enhance, review the replacement, and send it yourself. Prompt Pilot can use selected conversation context and attachments, then suggest a working mode and relevant skills.
+Write a draft in the DSH composer, click the nib, review the replacement, and send it yourself. Prompt Pilot can use selected conversation context and attachments, then suggest a working mode and relevant skills.
 
 **Enhancement calls a model before you send a chat message. It does not send the message, execute the draft, switch modes, or run skills.**
 
-## Local build 2.3.0
+## Getting started with 2.4.1
 
-**Shift + click the nib** or press **Shift + Enter** while the nib is focused to preview a smart rewrite. Compare the original with the suggestion, then choose **Apply rewrite** or **Keep original**. Escape cancels. Generating a preview calls your selected model. Applying it reuses that result. The WorkBuddy-inspired style uses your existing DSH model and needs no WorkBuddy account.
+**Click the nib to rewrite your draft in place.** While it runs, click to stop. Once the result appears, click the undo arrow to restore your original. You decide when to send the message.
+
+**WorkBuddy** is the default style. It uses your existing DSH model and needs no WorkBuddy account. Upgrades preserve your selected style. Choose an option under **Rewrite style** to change it. Hover over the nib to see the active style. A blue dot indicates that conversation history is available. An orange dot on the retry button indicates a failed rewrite.
 
 The smart editor distinguishes questions, troubleshooting, analysis, writing and development. It aims for a concise request, usually under 800 characters, while prioritizing supplied details. An inquiry should remain an inquiry. For a requested fix, the editor targets the reported behavior and a check for success. Local checks can reject missing literals, changed quantities, lost restrictions, apparent answers or oversized output. Review the result before sending because the checks cannot catch every semantic change.
 
@@ -16,12 +18,12 @@ The smart editor distinguishes questions, troubleshooting, analysis, writing and
 
 The manifest declares DSH `^0.3.0-alpha.1 || ^0.4.0-rc.1`. This build was tested with DSH `0.4.0-rc.1`. The plugin's own tests require Node.js 22 or later. Use the runtime required by the host when launching DSH.
 
-If you already linked this local directory, refresh the installed plugins list and check for version 2.3.0. Save any active work and restart DSH if it still displays the old state. For a new install, select the directory or `dist/dsh-prompt-pilot-2.3.0.tgz` in the Desktop plugin manager. This guide covers the local build. Public releases may differ.
+Choose the archive from [GitHub Releases](https://github.com/asterdot/dsh-prompt-pilot/releases/tag/v2.4.1) or the [npm package](https://www.npmjs.com/package/dsh-prompt-pilot/v/2.4.1) in the desktop plugin manager. If you linked the local directory, refresh the installed plugins list and check for version 2.4.1. Re-enable the plugin if the old UI persists. Save any active work before restarting DSH.
 
-For a web profile, substitute the actual absolute path in the following command.
+For a web profile, use the npm package name or substitute the absolute path to the archive.
 
 ```sh
-dsh plugin --profile web add "/absolute/path/to/dist/dsh-prompt-pilot-2.3.0.tgz"
+dsh plugin --profile web add dsh-prompt-pilot@2.4.1
 ```
 
 Use the Desktop plugin manager for the reserved desktop profile. Re-adding a package may leave the installed source unchanged. Check its source, version, model, reference settings, counts and shortcuts after an upgrade. Run `npm run pack` from this package's source directory to create a local archive.
@@ -29,14 +31,14 @@ Use the Desktop plugin manager for the reserved desktop profile. Re-adding a pac
 ### First use
 
 1. Enable the plugin in the profile you actually use and select an available DSH model.
-2. Open the plugin settings. The smart style is the default for new installs. Upgrades retain saved styles. Image and file contents are off by default.
+2. Open the plugin settings. WorkBuddy is the default for new installs. Upgrades retain saved styles. Image and file contents are off by default.
 3. Write a draft and click the Prompt Pilot button in the composer.
 4. Review the replacement, attachment references, and any skill names before sending it yourself.
 5. Undo or keep editing if the result does not fit. A clear draft can legitimately remain unchanged.
 
 ## Enhance, stop, and restore
 
-The main button starts enhancement when idle, stops the request while running, and restores the original while undo is available. Failed or unusable output does not overwrite the original draft. When the model asks for more details instead of editing, the plugin may recover the usable portion or try one classic rewrite. A correctly rewritten question needs no retry.
+The nib is inactive for a blank draft. Use the stop square during a rewrite or the undo arrow after it finishes. The details arrow shows why a draft stayed unchanged, which materials were skipped, or which modes and skills were suggested. Press Esc to dismiss the panel. Failed or unusable output does not overwrite the original draft. When the model asks for more details instead of editing, the plugin may recover the usable portion or try one classic rewrite. A correctly rewritten question needs no retry.
 
 Before applying a result, the client checks the session, draft content and revision, and attachment positions. Editing the draft or switching sessions during a request prevents a stale result from overwriting new work.
 
@@ -46,13 +48,17 @@ After manual edits, a separate restore control may remain. It is an explicit req
 
 | Strategy | Config value | Purpose |
 | --- | --- | --- |
+| WorkBuddy (default) | `workbuddy` | Adapt the rewrite to the task and avoid adding unsupported constraints or technologies |
 | Faithful edit | `legacy` | Preserve intent and specifics; remove repetition and clarify wording and constraints |
-| Intent-focused rewrite | `intent-first` | Edit only when there is a concrete improvement supported by the available evidence; do not guess missing goals |
-| Smart rewrite · WorkBuddy style (default on new installs) | `workbuddy` | Adapt the rewrite to the task and avoid adding unsupported constraints or technologies |
+| Expand intent | `intent-first` | Edit only when there is a concrete improvement supported by the available evidence; do not guess missing goals |
 
 All strategies prepare a prompt rather than executing its task. They instruct the model to preserve language, identifiers, paths, quotations, and literal references such as `@"folder/my file"`. Review the result because model behavior is not guaranteed.
 
-“Follow this conversation” prefers the conversation's selected model, falling back to the host default when necessary. Selecting a specific model pins it for enhancement only; it does not change the chat model. Fixed routing uses `useCustomModel`, `enhanceProvider`, and `enhanceModel`.
+**Follow this conversation** reads the provider and model selected in the composer on each click. A pending switch or a conflict with the live session leaves the draft untouched. Wait for the picker to settle and click again. The host default applies when there is no conversation selection.
+
+Provider IDs matter when several providers list the same model. Fixed and session-based rewrites use the same controls. The adapter determines reasoning effort for rewrites independently of the conversation. A failed call never sends the draft to another provider.
+
+Selecting a specific model pins it for enhancement only; it does not change the chat model. Fixed routing uses `useCustomModel`, `enhanceProvider`, and `enhanceModel`.
 
 A model being listed does not establish valid credentials, remaining quota, or support for images or files. Choose a model and provider that support the evidence you want to use.
 
@@ -133,7 +139,7 @@ Calls are isolated and carry no provider session id or retained model conversati
 | Missing button | Check the active profile, plugin enablement, conversation UI, and duplicate rewriting plugins |
 | Settings work but enhancement does not | Check host model services, selected provider, credentials, and model availability |
 | Model list is unavailable | Retry and check whether the provider is enabled |
-| Incompatible with the current DSH version | Verify that the linked directory or installed archive reports 2.3.0 and reload DSH |
+| Incompatible with the current DSH version | Verify that the linked directory or installed archive reports 2.4.1 and reload DSH |
 | A cleared count reappears | Blank is temporary; type `0` or disable its switch if you want no content |
 | The model knows a filename with content off | Names are independent; remove draft attachments or disable conversation context for historical names |
 | Missing file details | Check preview lengths, source switches, file size, existing historical previews, and model format support |
@@ -142,7 +148,8 @@ Calls are isolated and carry no provider session id or retained model conversati
 | Draft remains unchanged | It may already be usable, or the output was unusable; inspect the status before retrying |
 | Reasoning-only or truncated output | Shorten the draft, retry, or choose another model |
 | Authentication, quota, or rate errors | Check the provider account in DSH; wait before retrying a rate limit |
-| Timeout or interrupted request | Default timeout is 90 seconds; check the network, reduce evidence, or try another model |
+| Model changed or is still switching | Check the composer selection. Try again after the change has settled |
+| Connection failure, timeout or incomplete reply | Check the provider and model shown in the details. The plugin waits 90 seconds by default. The provider can time out earlier |
 | Result or restore is refused | The session, text, or attachment positions may have changed; preserve edits and enhance again |
 | No mode or skill advice | Advice is conditional and depends on first-message state and skill availability; it is not required for rewriting |
 

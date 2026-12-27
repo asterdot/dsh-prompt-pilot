@@ -124,7 +124,9 @@ test('describeFailure maps known codes to bilingual-ish copy', () => {
   assert.ok(describeFailure('CONTEXT_WINDOW_EXCEEDED', '').includes('上下文窗口'));
   assert.ok(describeFailure('MODEL_NOT_FOUND', '').includes('模型'));
   assert.ok(describeFailure('QUOTA', '').includes('额度'));
-  assert.ok(describeFailure('NETWORK', '').includes('超时'));
+  assert.match(describeFailure('NETWORK',''), /网络/);
+  assert.match(describeFailure('TIMEOUT',''), /超时/);
+  assert.match(describeFailure('TRANSPORT',''), /中断/);
   assert.ok(describeFailure('SOMETHING_ELSE', '细节').includes('细节'));
 });
 

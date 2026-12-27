@@ -9,7 +9,9 @@ const diagnoses = new Map([
   [['CONTEXT_WINDOW_EXCEEDED'], '内容超过上下文窗口，请缩短草稿。'],
   [['NO_ADAPTER','MODEL_NOT_FOUND'], '所选模型不可用，请重新选择。'],
   [['QUOTA','INSUFFICIENT_QUOTA'], '模型账户额度不足。'],
-  [['NETWORK','TIMEOUT'], '连接超时或中断，请重试。'],
+  [['NETWORK'], '未能连接到模型服务，请检查网络或服务地址后重试。'],
+  [['TRANSPORT'], '模型连接在返回完整内容前中断，原稿已保留。'],
+  [['TIMEOUT'], '模型服务响应超时，原稿已保留。请稍后重试。'],
 ].flatMap(([codes, message]) => codes.map(code => [code, message])));
 export function describeFailure(code, detail) { return diagnoses.get(code) ?? detail; }
 
@@ -83,7 +85,7 @@ export async function generate(scope, config, route, draft, history, images, sig
   signal?.throwIfAborted();
   const { llm } = scope;
   if (!llm) throw new EnhanceFailure('UNAVAILABLE', '宿主没有模型服务。');
-  const { provider, model, reasoningEffort } = route;
+  const { provider, model } = route;
   if (!llm.listProviders().some(p => p.id === provider)) throw new EnhanceFailure('NO_ADAPTER', '模型提供商未启用：' + provider);
   const system = [
     selectSystemPrompt(config.ruleSet, history.hasContext),
@@ -97,14 +99,20 @@ export async function generate(scope, config, route, draft, history, images, sig
   for (let remaining = attempts; remaining > 0; remaining--) {
     signal?.throwIfAborted();
     const options = { provider, model, maxTokens };
-    if (reasoningEffort !== undefined) options.reasoningEffort = reasoningEffort;
     let call;
     try { call = await llm.prepareCall(options, signal); }
     catch (err) { signal?.throwIfAborted(); throw adapterFailure(err, '模型准备失败'); }
     signal?.throwIfAborted();
     // Each enhancement is an isolated call; never attach a provider session id.
     const request = { ...call.config, messages, system, signal };
-    const result = await readAttempt(call.stream(request), signal, config.maxOutputChars);
+    let result;
+    try {
+      result = await readAttempt(call.stream(request), signal, config.maxOutputChars);
+    } catch (err) {
+      signal?.throwIfAborted();
+      if (err instanceof EnhanceFailure) throw err;
+      throw adapterFailure(err, '模型请求失败');
+    }
     if ('raw' in result) return result.raw;
     thought = result.thought;
     if (maxTokens === limit) {

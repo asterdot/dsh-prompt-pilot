@@ -30,11 +30,33 @@ window.__ModuleLoader__.load({
         ...rest,
       }, children);
 
-    /** Centered pen nib, with a short writing line. */
-    const PilotIcon = (props) => h(Icon, props,
-      h('path', { d: 'M7 3h10l2 6-7 9-7-9zM12 10v8M5 21h14' }),
-      h('circle', { cx:12, cy:8.5, r:1.5 }),
+    /** Same outline as icon.svg, with a solid glint to survive toolbar scaling. */
+    const PilotIcon = props => h(Icon, { strokeWidth:1.85, ...props },
+      h('path', { d:'M3 21 5.2 10.9 10 8.5l5.5 5.5-2.4 4.8L3 21Zm0 0 5.7-5.7M12.4 6.1l5.5 5.5' }),
+      h('circle', { cx:9.7, cy:14.3, r:1.45, fill:'currentColor', stroke:'none' }),
+      h('path', { d:'M19 1q.65 3.3 4 4-3.35.7-4 4-.65-3.3-4-4 3.35-.7 4-4Z', strokeWidth:1, fill:'currentColor' }),
     );
+
+    const glyphs = {
+      workbuddy: 'm10 3 2.15 6.85L19 12l-6.85 2.15L10 21l-2.15-6.85L1 12l6.85-2.15L10 3ZM19 2v5m-2.5-2.5h5M19 17v4m-2-2h4',
+      legacy: 'M13.5 6.5 17 3a2.83 2.83 0 1 1 4 4L9 19l-6 2 2-6 8.5-8.5Zm0 0 4 4M15 21h6',
+      'intent-first': 'M4 7V4h3m10 0h3v3m0 10v3h-3M7 20H4v-3m4-7h8m-8 4h5',
+      check: 'm5 12 4.5 4.5L19 7',
+      model: 'm12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5m-9 5L3 7m9 5v10M7.5 4.5l9 5',
+      chat: 'M20.5 12a8 8 0 0 1-8.5 8 10 10 0 0 1-4.2-.9L3 20.5l1.25-4.75A8.7 8.7 0 1 1 20.5 12ZM8 10h8m-8 4h5',
+      draft: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Zm0 0v6h6M8 13h8m-8 4h5',
+      image: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 13 5-5 4 4 4-5 5 6M15 8h.01',
+      file: 'M7.5 12.5 14 6a3 3 0 1 1 4 4L10 18a5 5 0 1 1-7-7l8-8m-1 11 6-6',
+      keyboard: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 4h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15.5h8',
+      warning: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 7v6m0 3.15v.1',
+      info: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 16v-4.5M12 7.8v.2',
+      close: 'm6 6 12 12M6 18 18 6',
+      chevron: 'm6 9 6 6 6-6',
+      external: 'M6 18 18 6M7 6h11v11',
+      history: 'M3.5 11a8.5 8.5 0 1 1 1 5m-1-9v4h4M12 7v5l3 2',
+      save: 'M7 18a5 5 0 0 1-1-9.9A6.5 6.5 0 0 1 18 9a4.5 4.5 0 1 1 0 9M9 14l2.3 2.3L16 11.5',
+    };
+    const glyph = (name, size = 16) => h(Icon, { size }, h('path', { d:glyphs[name] }));
 
     /** Undo: an arrow curling back left. */
     const UndoIcon = (props) => h(Icon, props,
@@ -59,141 +81,306 @@ window.__ModuleLoader__.load({
 
     // Palette rides the host's design tokens with muted fallbacks, so the seat
     // matches light and dark themes without shipping its own theme logic.
-        const CSS = [
-      // ---- tokens -------------------------------------------------------
-      '.dsh-pp-scope{--pp-text:var(--dsw-alias-label-primary,#1f2329);--pp-text2:var(--dsw-alias-label-secondary,#5d6672);--pp-border:var(--dsw-alias-border-l1,rgba(127,127,127,.2));--pp-border2:var(--dsw-alias-border-l2,rgba(127,127,127,.32));--pp-fill:var(--dsw-alias-fill-secondary,rgba(127,127,127,.1));--pp-fill2:var(--dsw-alias-fill-tertiary,rgba(127,127,127,.18));--pp-bg:var(--dsw-alias-bg-overlay,#fff);--pp-bg2:var(--dsw-alias-bg-base,#f6f7f9);--pp-brand:var(--dsw-alias-brand-primary,#4176e6);--pp-brand-soft:rgba(65,118,230,.14);--pp-danger:var(--dsw-alias-state-error-primary,#d5484d);--pp-ok:var(--dsw-alias-state-success-primary,#2f9e6d);--pp-r:8px;--pp-r2:6px}',
-      '@media (prefers-color-scheme:dark){.dsh-pp-scope{--pp-text:var(--dsw-alias-label-primary,#e8eaee);--pp-text2:var(--dsw-alias-label-secondary,#a0a8b4);--pp-border:var(--dsw-alias-border-l1,rgba(255,255,255,.14));--pp-border2:var(--dsw-alias-border-l2,rgba(255,255,255,.24));--pp-fill:var(--dsw-alias-fill-secondary,rgba(255,255,255,.08));--pp-fill2:var(--dsw-alias-fill-tertiary,rgba(255,255,255,.16));--pp-bg:var(--dsw-alias-bg-overlay,#1e2126);--pp-bg2:var(--dsw-alias-bg-base,#16181c);--pp-brand-soft:rgba(65,118,230,.22)}}',
-      '.dsh-pp-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
-
-      // ---- composer seat ------------------------------------------------
-      '.dsh-pp_root{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:2px;max-width:100%;min-width:0;font-size:12px;color:var(--pp-text)}',
-      '.dsh-pp_button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;height:28px;padding:0 9px 0 7px;border:1px solid transparent;border-radius:var(--pp-r);background:transparent;color:var(--pp-text2);font:inherit;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .1s ease}',
-      '.dsh-pp_button:hover{background:var(--pp-fill);color:var(--pp-text)}',
-      '.dsh-pp_button:active{transform:scale(.97)}',
-      '.dsh-pp_button:focus-visible,.dsh-pp_skillCopy:focus-visible,.dsh-pp_copyBtn:focus-visible,.dsh-pp_panelClose:focus-visible,.dsh-pp-btn:focus-visible{outline:2px solid var(--pp-brand);outline-offset:1px}',
-      '.dsh-pp_button[data-state="undo"]{color:var(--pp-brand)}',
-      '.dsh-pp_button[data-state="error"]{color:var(--pp-danger)}',
-      '.dsh-pp_button[data-busy="true"]{background:var(--dsw-alias-brand-primary,#315fca);color:#fff;border-color:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}',
-      '.dsh-pp_button[data-context="true"]::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--pp-brand);pointer-events:none}',
-      '.dsh-pp_root .dsh-pp_plane{display:grid;place-items:center;flex:none;width:16px;height:16px;line-height:0;margin:0;padding:0}',
-      '.dsh-pp_skillCopy{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:var(--pp-r2);background:transparent;color:var(--pp-brand);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .15s ease}',
-      '.dsh-pp_skillCopy:hover{background:var(--pp-fill)}',
-
-      // ---- composer floating panel --------------------------------------
-      '.dsh-pp_details{display:inline-flex;flex:none;align-items:center}',
-      '.dsh-pp_statusFrame{color-scheme:light dark;position:absolute;bottom:calc(100% + 10px);right:0;z-index:40;box-sizing:border-box;width:min(320px,calc(100vw - 24px));max-height:min(60vh,420px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 30px 10px 12px;border:1px solid var(--pp-border2);border-radius:10px;background:var(--pp-bg);color:var(--pp-text);box-shadow:0 10px 30px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08);font-size:12px;line-height:1.55}',
-      '.dsh-pp_statusFrame[popover]{position:fixed;inset:auto;margin:0;white-space:normal;overflow-wrap:anywhere}',
-      '.dsh-pp_statusFrame[popover]:not(:popover-open){display:none}',
-      '.dsh-pp_statusFrame[data-tone="error"]{border-color:var(--pp-danger)}',
-      '.dsh-pp_panelClose{position:absolute;top:6px;right:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--pp-r2);background:transparent;color:var(--pp-text2);font-size:15px;line-height:1;cursor:pointer}',
-      '.dsh-pp_panelClose:hover{background:var(--pp-fill);color:var(--pp-text)}',
-      '.dsh-pp_notice{display:block;overflow-wrap:anywhere}',
-      '.dsh-pp_notice[data-tone="error"]{color:var(--pp-danger)}',
-      '.dsh-pp_modeLine,.dsh-pp_skillLine{display:flex;align-items:baseline;gap:6px;min-width:0}',
-      '.dsh-pp_modeName{font-weight:600;white-space:nowrap}',
-      '.dsh-pp_modeReason,.dsh-pp_skillNames{min-width:0;overflow-wrap:anywhere;color:var(--pp-text2)}',
-      '.dsh-pp_skillBox{display:grid;gap:4px;border-top:1px solid var(--pp-border);padding-top:8px}',
-      '.dsh-pp_skillLine{align-items:flex-start}',
-      '.dsh-pp_skillTier{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--pp-text2)}',
-      '.dsh-pp_skillNames{white-space:normal}',
-      '.dsh-pp_skillHead{display:flex;align-items:center;gap:6px}',
-      '.dsh-pp_copyBtn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;border:1px solid transparent;border-radius:var(--pp-r2);background:transparent;color:var(--pp-brand);font:inherit;font-size:11px;cursor:pointer}',
-      '.dsh-pp_copyBtn:hover{background:var(--pp-fill)}',
-
-      // ---- settings page ------------------------------------------------
-      '.dsh-pp-settings{container-type:inline-size;display:flex;flex-direction:column;gap:14px;width:min(100%,720px);color:var(--pp-text);font-size:13px;line-height:1.5}',
-      '.dsh-pp-settingsHead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}',
-      '.dsh-pp-brandIcon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--pp-r2);background:var(--pp-brand-soft);color:var(--pp-brand)}',
-      '.dsh-pp-settingsIntro{flex:1 1 240px;min-width:0;margin:0;color:var(--pp-text2)}',
-      '.dsh-pp-meta{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}',
-      '.dsh-pp-feedbackLink,.dsh-pp-projectLink{color:var(--pp-brand);text-decoration:none;font-size:12px;border-radius:4px;padding:2px 4px}',
-      '.dsh-pp-feedbackLink:hover,.dsh-pp-projectLink:hover{text-decoration:underline}',
-      '.dsh-pp-feedbackLink:focus-visible,.dsh-pp-projectLink:focus-visible{outline:2px solid var(--pp-brand);outline-offset:1px}',
-      '.dsh-pp-version{font-size:11px;font-variant-numeric:tabular-nums;color:var(--pp-text2);padding:1px 7px;border:1px solid var(--pp-border);border-radius:999px}',
-      '.dsh-pp-statusLine{min-height:18px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pp-text2)}',
-      '.dsh-pp-statusLine[data-state="saved"]{color:var(--pp-ok)}',
-      '.dsh-pp-statusLine[data-state="saving"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pp-brand);animation:dsh-pp-pulse .9s ease-in-out infinite}',
-      '.dsh-pp-alert{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--pp-danger);border-radius:var(--pp-r);background:var(--pp-bg2);font-size:12px}',
-      '.dsh-pp-alertText{flex:1 1 220px;min-width:0;margin:0;overflow-wrap:anywhere}',
-      '.dsh-pp-group{display:flex;flex-direction:column;gap:0}',
-      '.dsh-pp-groupTitle{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pp-text2)}',
-      '.dsh-pp-fieldset{border:0;margin:0;padding:0;min-width:0}',
-      '.dsh-pp-fieldset[disabled]{opacity:.6}',
-      '.dsh-pp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:44px;padding:8px 0;border-top:1px solid var(--pp-border)}',
-      '.dsh-pp-row:first-of-type{border-top:0}',
-      '.dsh-pp-toggle{flex:1 1 0;min-width:0;display:flex;align-items:flex-start;gap:10px;cursor:pointer}',
-      '.dsh-pp-switchInput{position:absolute;width:34px;height:20px;margin:0;opacity:0;cursor:pointer}',
-      '.dsh-pp-switchTrack{position:relative;flex:0 0 auto;width:34px;height:20px;margin-top:1px;border-radius:999px;background:var(--pp-fill2);transition:background-color .15s ease}',
-      '.dsh-pp-switchTrack::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.24);transition:transform .15s ease}',
-      '.dsh-pp-switchInput:checked+.dsh-pp-switchTrack{background:var(--pp-brand)}',
-      '.dsh-pp-switchInput:checked+.dsh-pp-switchTrack::after{transform:translateX(14px)}',
-      '.dsh-pp-switchInput:focus-visible+.dsh-pp-switchTrack{outline:2px solid var(--pp-brand);outline-offset:2px}',
-      '.dsh-pp-switchInput:disabled+.dsh-pp-switchTrack{opacity:.5}',
-      '.dsh-pp-toggleCopy{display:flex;flex-direction:column;gap:2px;min-width:0}',
-      '.dsh-pp-toggleTitle{font-weight:600}',
-      '.dsh-pp-hint{font-size:12px;line-height:1.45;color:var(--pp-text2);max-width:62ch}',
-      '.dsh-pp-rail{max-width:100%;min-width:0;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;margin-left:auto}',
-      '.dsh-pp-rowLabel{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px}',
-      '.dsh-pp-sub{margin-left:16px;padding-left:14px;border-left:1px solid var(--pp-border)}',
-      '.dsh-pp-count{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pp-text2)}',
-      '.dsh-pp-countInput{width:54px;height:28px;box-sizing:border-box;padding:0 4px;text-align:center;border:1px solid var(--pp-border2);border-radius:var(--pp-r2);background:var(--pp-bg);color:inherit;font:inherit;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}',
-      '.dsh-pp-countInput::-webkit-outer-spin-button,.dsh-pp-countInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}',
-      '.dsh-pp-countInput:focus-visible,.dsh-pp-select:focus-visible{outline:2px solid var(--pp-brand);outline-offset:1px}',
-      '.dsh-pp-selectWrap{position:relative;display:inline-flex;align-items:center;min-width:0;max-width:100%}',
-      '.dsh-pp-selectWrap::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.5;transform:translateY(-70%) rotate(45deg);pointer-events:none}',
-      '.dsh-pp-select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:240px;max-width:100%;height:30px;padding:0 28px 0 10px;border:1px solid var(--pp-border2);border-radius:var(--pp-r);background:var(--pp-bg);color:inherit;font:inherit;cursor:pointer}',
-      '.dsh-pp-select:disabled{opacity:.55;cursor:default}',
-      '.dsh-pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--pp-border2);border-radius:var(--pp-r);background:var(--pp-bg);color:inherit;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,transform .1s ease}',
-      '.dsh-pp-btn:hover{background:var(--pp-fill)}',
-      '.dsh-pp-btn:active{transform:scale(.98)}',
-      '.dsh-pp-btn:disabled{opacity:.45;cursor:default}',
-      '.dsh-pp-btn[data-variant="primary"]{background:var(--pp-brand);border-color:transparent;color:#fff}',
-      '.dsh-pp-btn[data-variant="ghost"]{border-color:transparent;background:transparent;color:var(--pp-brand)}',
-      '.dsh-pp-binding{min-width:150px;font-variant-numeric:tabular-nums}',
-      '.dsh-pp-binding[data-recording="true"]{border-color:var(--pp-brand);color:var(--pp-brand);box-shadow:0 0 0 3px var(--pp-brand-soft)}',
-      '.dsh-pp-fieldError{flex:1 1 100%;margin:6px 0 0;font-size:12px;color:var(--pp-danger);overflow-wrap:anywhere}',
-      '.dsh-pp-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--pp-border2);border-radius:var(--pp-r);background:var(--pp-bg2);font-size:12px}',
-      '.dsh-pp-confirmText{flex:1 1 200px;min-width:0;margin:0}',
-      '.dsh-pp-confirmActions{display:inline-flex;align-items:center;gap:6px;margin-left:auto}',
-      '.dsh-pp-skeleton{display:grid;gap:8px}',
-      '.dsh-pp-skeletonRow{height:32px;border-radius:var(--pp-r2);background:var(--pp-fill);animation:dsh-pp-pulse 1.2s ease-in-out infinite}',
-      '.dsh-pp-notes{display:flex;flex-direction:column}',
-      '.dsh-pp-note{border-top:1px solid var(--pp-border)}',
-      '.dsh-pp-noteHead{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;font-size:12px}',
-      '.dsh-pp-noteHead::-webkit-details-marker{display:none}',
-      '.dsh-pp-noteHead:focus-visible{outline:2px solid var(--pp-brand);outline-offset:2px;border-radius:4px}',
-      '.dsh-pp-noteVersion{font-weight:600;font-variant-numeric:tabular-nums}',
-      '.dsh-pp-noteTag{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--pp-brand);color:#fff}',
-      '.dsh-pp-noteChevron{margin-left:auto;opacity:.5;transition:transform .15s ease}',
-      ".dsh-pp-noteChevron::after{content:\"\\203A\";font-size:15px;line-height:1;display:inline-block;transform:rotate(90deg)}",
-      '.dsh-pp-note[open] .dsh-pp-noteChevron::after{transform:rotate(-90deg)}',
-      '.dsh-pp-noteItems{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.6;color:var(--pp-text2)}',
-      '.dsh-pp-noteItems li{margin:2px 0}',
-
-      // ---- narrow screens & motion --------------------------------------
-      '@media (max-width:560px){.dsh-pp-row{gap:8px}.dsh-pp-rail:has(select){margin-left:0;width:100%}.dsh-pp-selectWrap,.dsh-pp-select{width:100%;min-width:0}.dsh-pp-btn,.dsh-pp-countInput,.dsh-pp-select{height:34px;font-size:16px}.dsh-pp-countInput{width:64px}.dsh-pp-sub{margin-left:8px;padding-left:10px}.dsh-pp_statusFrame{right:-4px;width:min(320px,calc(100vw - 16px))}.dsh-pp-meta{margin-left:0}}',
-      '@media (prefers-reduced-motion:reduce){.dsh-pp_plane.is-busy,.dsh-pp-skeletonRow,.dsh-pp-statusLine[data-state="saving"]::before{animation:none!important}.dsh-pp_button,.dsh-pp-btn,.dsh-pp-switchTrack,.dsh-pp-switchTrack::after,.dsh-pp-noteChevron{transition:none!important}}',
-      '@container (max-width:490px){.dsh-pp-rail:has(select),.dsh-pp-selectWrap,.dsh-pp-select{width:100%}.dsh-pp-settingsHead,.dsh-pp-rail{flex-wrap:wrap}.dsh-pp-sub{margin-left:6px;padding-left:10px}}',
-      '.dsh-pp_root[data-prompt-pilot] > button{appearance:none;box-sizing:border-box;width:28px;min-width:28px;max-width:28px;height:28px;min-height:28px;max-height:28px;padding:0;margin:0;display:inline-grid;place-items:center;line-height:0;gap:0;flex:none}',
-      '.dsh-pp_root > button svg{width:16px;height:16px;display:block;margin:0;padding:0}',
-      '.dsh-pp-tip[popover]{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);padding:6px 10px;border:0;border-radius:7px;background:var(--pp-text);color:var(--pp-bg);box-shadow:0 3px 10px rgb(0 0 0 / 14%);font:500 12px/18px system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;user-select:none}',
-      '.dsh-pp-tip:not(:popover-open){display:none}',
-      '.dsh-pp-preview{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(78vh,710px);overflow:hidden;border:1px solid var(--pp-border);border-radius:16px;background:var(--pp-bg);color:var(--pp-text);box-shadow:0 16px 68px rgba(0,0,0,.22);font:400 14px/1.65 system-ui,sans-serif;text-align:left;white-space:normal}',
-      '.dsh-pp-preview[open]{display:flex;flex-direction:column}',
-      '.dsh-pp-preview::backdrop{background:rgba(12,20,36,.28)}',
-      '.dsh-pp-preview header,.dsh-pp-preview footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:15px 20px}',
-      '.dsh-pp-preview header{border-bottom:1px solid var(--pp-border)}',
-      '.dsh-pp-preview header strong{font-size:16px;font-weight:600;line-height:1.4}',
-      '.dsh-pp-preview header span,.dsh-pp-preview small{font-size:12px;color:var(--pp-text2)}',
-      '.dsh-pp-preview footer{justify-content:flex-end;border-top:1px solid var(--pp-border)}',
-      '.dsh-pp-preview footer .dsh-pp-btn{height:34px;min-width:84px;font-size:13px}',
-      '.dsh-pp-previewBody{padding:16px 20px;overflow:auto;overscroll-behavior:contain;min-height:0;display:grid;gap:16px}',
-      '.dsh-pp-previewBody p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}',
-      '.dsh-pp-previewSource{color:var(--pp-text2);font-size:13px}',
-      '.dsh-pp-previewTarget{border-left:3px solid var(--pp-brand);padding-left:13px}',
-      '.dsh-pp-previewTarget small{color:var(--pp-brand);font-weight:600}',
-      '.dsh-pp-previewTarget p{line-height:1.75}',
-    ].join('\n');
+    const CSS = `
+      .dsh-pp-scope {
+        --pp-text:var(--dsw-alias-label-primary,#1e2838);
+        --pp-text2:var(--dsw-alias-label-secondary,#5c6677);
+        --pp-border:var(--dsw-alias-border-l1,rgba(78,96,126,.18));
+        --pp-border2:var(--dsw-alias-border-l2,rgba(78,96,126,.29));
+        --pp-fill:var(--dsw-alias-fill-secondary,rgba(80,100,132,.085));
+        --pp-bg:var(--dsw-alias-bg-base,#fff);
+        --pp-brand:var(--dsw-alias-brand-primary,#346bea);
+        --pp-muted:color-mix(in srgb,var(--pp-text2) 84%,var(--pp-text));
+        --pp-on:color-mix(in srgb,var(--pp-brand) 76%,var(--pp-text));
+        --pp-brand-soft:color-mix(in srgb,var(--pp-brand) 10%,transparent);
+        --pp-tint:color-mix(in srgb,var(--pp-text) 3%,transparent);
+        --pp-danger:color-mix(in srgb,var(--dsw-alias-state-error-primary,#de314b) 65%,var(--pp-text));
+        --pp-ok:color-mix(in srgb,var(--dsw-alias-state-success-primary,#118360) 58%,var(--pp-text));
+        color:var(--pp-text);
+      }
+      @media (prefers-color-scheme:dark) {
+        .dsh-pp-scope {
+          --pp-text:var(--dsw-alias-label-primary,#ecf0f6);
+          --pp-text2:var(--dsw-alias-label-secondary,#aab5c7);
+          --pp-border:var(--dsw-alias-border-l1,rgba(215,230,255,.16));
+          --pp-border2:var(--dsw-alias-border-l2,rgba(215,230,255,.26));
+          --pp-fill:var(--dsw-alias-fill-secondary,rgba(220,234,255,.09));
+          --pp-bg:var(--dsw-alias-bg-base,#20242c);
+          --pp-brand:var(--dsw-alias-brand-primary,#719aff);
+          --pp-ok:color-mix(in srgb,var(--dsw-alias-state-success-primary,#43bc91) 60%,var(--pp-text));
+          --pp-danger:color-mix(in srgb,var(--dsw-alias-state-error-primary,#fc6278) 65%,var(--pp-text));
+        }
+      }
+      .dsh-pp-scope *, .dsh-pp-scope *::before, .dsh-pp-scope *::after { box-sizing:border-box }
+      .dsh-pp-scope svg { flex:none; display:block }
+      .dsh-pp-scope :is(button,a,summary,select):focus-visible {
+        outline:2px solid var(--pp-brand); outline-offset:3px; border-radius:7px;
+      }
+      .dsh-pp-sr {
+        position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+        clip-path:inset(50%); white-space:nowrap; border:0;
+      }
+      /* Composer. Use a single, quiet split control when details are available. */
+      .dsh-pp_root {
+        display:inline-flex; position:relative; align-items:center; flex:none; border-radius:9px;
+        margin-inline:2px; vertical-align:middle; font-size:12px; line-height:1;
+      }
+      .dsh-pp_root button {
+        appearance:none; display:inline-flex; justify-content:center; align-items:center; gap:5px; flex:none;
+        font:inherit; line-height:1.3; cursor:pointer; color:var(--pp-muted); border:0; background:transparent;
+        padding:0; margin:0; border-radius:8px; transition:background-color .16s,color .16s;
+      }
+      .dsh-pp_root .dsh-pp_button,.dsh-pp_root .dsh-pp_skillCopy,.dsh-pp_root .dsh-pp_more {
+        width:30px; height:28px; position:relative; color:var(--pp-on); border-radius:9px;
+      }
+      .dsh-pp_root .dsh-pp_plane { display:grid; place-items:center; transition:transform .14s }
+      .dsh-pp_plane > * { grid-area:1 / 1 }
+      .dsh-pp_root .dsh-pp_button[data-state="idle"] { color:var(--pp-brand) }
+      .dsh-pp_root .dsh-pp_button[aria-disabled="true"] { color:var(--pp-text2); opacity:.64; cursor:default }
+      .dsh-pp_root:is([data-notice="true"],[data-state="undo"]) { background:var(--pp-brand-soft) }
+      .dsh-pp_root[data-state="error"] { background:var(--pp-fill) }
+      .dsh-pp_root[data-state="error"] :is(.dsh-pp_button,.dsh-pp_more) { color:var(--pp-muted) }
+      .dsh-pp_root[data-notice="true"] > .dsh-pp_button { border-radius:9px 0 0 9px }
+      .dsh-pp_root .dsh-pp_skillCopy { color:var(--pp-muted) }
+      .dsh-pp_details { display:inline-flex; align-items:center; position:relative }
+      .dsh-pp_root .dsh-pp_more { width:23px; border-radius:0 9px 9px 0 }
+      .dsh-pp_more::before {
+        content:""; position:absolute; height:12px; width:1px; left:0; background:currentColor; opacity:.23;
+      }
+      .dsh-pp_more svg { transition:transform .16s; stroke-width:2 }
+      .dsh-pp_more[aria-expanded="true"] svg { transform:rotate(180deg) }
+      .dsh-pp_root button:not([aria-disabled="true"]):hover,.dsh-pp_root button[aria-expanded="true"] {
+        background:var(--pp-brand-soft); color:var(--pp-on);
+      }
+      .dsh-pp_root button:not([aria-disabled="true"]):active .dsh-pp_plane { transform:scale(.88) }
+      .dsh-pp_root .dsh-pp_button[data-busy="true"],.dsh-pp_root .dsh-pp_button[data-busy="true"]:hover {
+        background:var(--dsw-alias-brand-primary,#315fca);color:#fff;
+      }
+      .dsh-pp_button[data-context="true"]::after,.dsh-pp_button[data-state="error"]::after {
+        content:""; position:absolute; bottom:4px; right:3px; width:5px; height:5px; border-radius:50%;
+        background:var(--pp-brand); box-shadow:0 0 0 1.4px var(--pp-bg); pointer-events:none;
+      }
+      .dsh-pp_button[data-state="error"]::after { background:#ee8541 }
+      .dsh-pp_done { display:none }
+      @media (prefers-reduced-motion:no-preference) {
+        .dsh-pp_button[data-state="undo"] .dsh-pp_plane > svg { animation:dsh-pp-undo .85s ease-out }
+        .dsh-pp_done { display:block; color:var(--pp-ok); opacity:0; animation:dsh-pp-done .85s ease-out }
+        .dsh-pp_done svg { stroke-width:2.6 }
+        @keyframes dsh-pp-done { 0%,76% { opacity:1 } 100% { opacity:0; transform:scale(.8) } }
+        @keyframes dsh-pp-undo { 0%,76% { opacity:0 } 100% { opacity:1 } }
+      }
+      .dsh-pp-progress { transform-origin:center; animation:dsh-pp-spin 1s linear infinite }
+      @keyframes dsh-pp-spin { to { transform:rotate(360deg) } }
+      .dsh-pp-tip[popover] {
+        position:fixed; inset:auto; margin:0; box-sizing:border-box; width:max-content;
+        max-width:calc(100vw - 16px); white-space:normal; padding:6px 10px; border:0;
+        border-radius:7px; background:var(--pp-text); color:var(--pp-bg); box-shadow:0 3px 12px rgb(0 0 0 / 13%);
+        font:500 12px/18px system-ui,sans-serif; text-align:center; overflow-wrap:anywhere;
+        pointer-events:none; user-select:none;
+      }
+      .dsh-pp_statusFrame {
+        position:absolute; bottom:calc(100% + 8px); right:0; z-index:40; width:min(306px,calc(100vw - 20px));
+        max-height:min(52vh,410px); overflow:auto; overscroll-behavior:contain; padding:12px;
+        display:grid; grid-template-columns:26px minmax(0,1fr); align-items:start; gap:3px 10px;
+        background:var(--pp-bg); color:var(--pp-text); border:1px solid var(--pp-border); border-radius:14px;
+        box-shadow:0 2px 4px rgb(18 30 56 / 4%),0 8px 24px rgb(18 30 56 / 10%);
+        white-space:normal; overflow-wrap:anywhere; text-align:start; user-select:text; font:400 13px/1.55 system-ui,sans-serif;
+      }
+      .dsh-pp_statusFrame[popover] { position:fixed; inset:auto; margin:0 }
+      .dsh-pp-tip:not(:popover-open),.dsh-pp_statusFrame[popover]:not(:popover-open) { display:none }
+      .dsh-pp_emblem {
+        width:26px; height:26px; display:grid; place-items:center; border-radius:50%;
+        background:var(--pp-brand-soft); color:var(--pp-on);
+      }
+      .dsh-pp_statusFrame[data-tone="error"] .dsh-pp_emblem {
+        color:var(--pp-danger); background:color-mix(in srgb,var(--pp-danger) 9%,transparent);
+      }
+      .dsh-pp_statusFrame[data-tone="success"] .dsh-pp_emblem {
+        color:var(--pp-ok); background:color-mix(in srgb,var(--pp-ok) 10%,transparent);
+      }
+      .dsh-pp_panelHead,.dsh-pp_skillHead { display:flex; align-items:center; gap:8px; min-height:26px }
+      .dsh-pp_panelHead strong,.dsh-pp_skillHead strong,.dsh-pp_modeName { font-weight:600 }
+      .dsh-pp-focus { font-size:12px; color:var(--pp-muted) }
+      .dsh-pp_root .dsh-pp_panelClose { margin:0 -3px 0 auto; width:24px; height:24px; border-radius:6px }
+      .dsh-pp_route {
+        grid-column:1/-1; display:flex; align-items:center; gap:7px; min-width:0;
+        border-top:1px solid var(--pp-border); margin-top:5px; padding:9px 2px 0;
+        color:var(--pp-muted); font-size:12px; line-height:1.45; overflow-wrap:anywhere;
+      }
+      .dsh-pp_route bdi { min-width:0; text-align:start; font:inherit }
+      .dsh-pp_notice { grid-column:2; padding-bottom:2px; color:var(--pp-muted) }
+      .dsh-pp_modeReason,.dsh-pp_skillTier { color:var(--pp-muted); font-size:12px }
+      .dsh-pp_modeLine,.dsh-pp_skillBox { grid-column:1/-1; display:grid; gap:5px; min-width:0; padding:6px 2px 2px }
+      .dsh-pp_skillBox:not(:first-child) { border-top:1px solid var(--pp-border); margin-top:5px }
+      .dsh-pp_modeName { color:var(--pp-on) }
+      .dsh-pp_skillLine { display:flex; align-items:baseline; gap:8px; min-width:0 }
+      .dsh-pp_skillTier { flex:none }
+      .dsh-pp_skillNames { display:flex; flex-wrap:wrap; gap:4px; min-width:0 }
+      .dsh-pp_skillNames code { font-size:11.5px; background:var(--pp-fill); color:var(--pp-text); padding:2px 6px; border-radius:5px }
+      .dsh-pp_root .dsh-pp_copyBtn { margin-left:auto; padding:4px 6px; color:var(--pp-on); font-size:12px }
+      /* Preferences. The host owns the page title, margins and theme. */
+      .dsh-pp-settings {
+        container:pilot-settings / inline-size; display:flex; flex-direction:column; width:min(100%,740px);
+        min-width:0; line-height:1.5; font-size:13px; text-align:start; overflow-wrap:anywhere;
+      }
+      .dsh-pp-settings :is(h2,h3,p,fieldset,legend) { padding:0; margin:0; border:0; min-width:0; color:inherit; line-height:inherit }
+      .dsh-pp-settings :is(h2,h3).dsh-pp-heading { font-size:15px; font-weight:630; letter-spacing:normal }
+      .dsh-pp-settings strong { font-size:13px; font-weight:600 }
+      .dsh-pp-settings :is(button,select,input) { font:inherit; color:inherit; margin:0; accent-color:var(--pp-brand) }
+      .dsh-pp-settings :is(label[for],summary,button:not(:disabled),select:not(:disabled)) { cursor:pointer }
+      .dsh-pp-settingsHead,.dsh-pp-statusLine,.dsh-pp-row,.dsh-pp-model,.dsh-pp-sourceHead,.dsh-pp-source,.dsh-pp-bindings {
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
+      }
+      .dsh-pp-settingsHead { margin-bottom:12px }
+      .dsh-pp-statusLine { gap:5px; color:var(--pp-muted); font-size:12px; flex:none }
+      .dsh-pp-statusLine[data-state="saved"] { color:var(--pp-ok) }
+      .dsh-pp-statusLine .dsh-pp-progress { width:12px; height:12px; border:1.5px solid var(--pp-brand); border-right-color:transparent; border-radius:50% }
+      .dsh-pp-choices {
+        display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:4px; gap:4px;
+        background:var(--pp-fill); border-radius:12px;
+      }
+      .dsh-pp-style { position:relative; display:flex; min-width:0; cursor:pointer }
+      .dsh-pp-choice {
+        display:flex; align-items:center; justify-content:center; width:100%; min-height:36px;
+        border-radius:9px; padding:6px; gap:7px; color:var(--pp-muted); text-align:center; font-weight:500;
+        transition:background-color .15s,color .15s,box-shadow .15s;
+      }
+      .dsh-pp-style:hover .dsh-pp-choice { background:var(--pp-tint); color:var(--pp-text) }
+      .dsh-pp-default {
+        padding:1px 5px; font-size:10.5px; color:var(--pp-on); background:var(--pp-brand-soft);
+        border-radius:5px; font-weight:500; white-space:nowrap; line-height:1.45;
+      }
+      .dsh-pp-hint,.dsh-pp-choiceHint { font-size:12.5px; color:var(--pp-muted); display:block; line-height:1.55; font-weight:400 }
+      .dsh-pp-choiceHint { margin-top:9px; padding-inline:2px }
+      .dsh-pp-choiceHint[hidden] { display:none }
+      .dsh-pp-style input:checked + .dsh-pp-choice {
+        background:var(--pp-bg); color:var(--pp-on); font-weight:600;
+        box-shadow:0 1px 3px rgb(0 12 40 / 10%),0 0 0 1px var(--pp-tint);
+      }
+      .dsh-pp-style input:focus-visible + .dsh-pp-choice,
+      .dsh-pp-switchInput:focus-visible + .dsh-pp-switchTrack,
+      .dsh-pp-countInput:focus-visible { outline:2px solid var(--pp-brand); outline-offset:2px }
+      .dsh-pp-model { padding-block:19px; border-bottom:1px solid var(--pp-border) }
+      .dsh-pp-label,.dsh-pp-rail,.dsh-pp-sourceLabel { display:flex; align-items:center; min-width:0; gap:9px }
+      .dsh-pp-label > svg,.dsh-pp-sourceLabel > svg { color:var(--pp-text2) }
+      .dsh-pp-label > span { display:grid; min-width:0; gap:2px }
+      .dsh-pp-rail { flex:none; max-width:100%; gap:8px }
+      .dsh-pp-selectWrap { position:relative; display:flex; min-width:0; align-items:center; max-width:100% }
+      .dsh-pp-selectWrap > svg { position:absolute; right:10px; pointer-events:none; color:var(--pp-muted) }
+      .dsh-pp-settings .dsh-pp-select {
+        appearance:none; border:1px solid var(--pp-border2); border-radius:8px; padding:0 34px 0 12px; height:34px;
+        background:var(--pp-bg); max-width:100%; min-width:0; width:clamp(195px,38cqi,275px); text-overflow:ellipsis;
+      }
+      .dsh-pp-settings :is(select,button):disabled { opacity:.52; cursor:default }
+      .dsh-pp-group { margin-top:18px }
+      .dsh-pp-sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:13px }
+      .dsh-pp-column { min-width:0; padding-inline-end:clamp(14px,4cqi,32px) }
+      .dsh-pp-column + .dsh-pp-column {
+        padding-inline:clamp(14px,4cqi,32px) 0; border-inline-start:1px solid var(--pp-border);
+      }
+      .dsh-pp-sourceHead { gap:8px; margin-bottom:5px; min-height:42px }
+      .dsh-pp-source { min-height:38px; gap:12px }
+      .dsh-pp-sourceLabel { gap:8px; margin-inline-end:auto; flex:1 1 auto }
+      .dsh-pp-toggle { display:grid; position:relative; flex:none; width:33px; height:30px; cursor:pointer; align-items:center }
+      .dsh-pp-settings .dsh-pp-switchInput { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100% }
+      .dsh-pp-switchTrack {
+        position:relative; width:33px; height:19px; pointer-events:none; border-radius:20px;
+        background:color-mix(in srgb,var(--pp-text2) 40%,transparent); transition:background-color .15s;
+      }
+      .dsh-pp-switchTrack::after {
+        content:""; position:absolute; left:2px; top:2px; width:15px; height:15px; border-radius:50%;
+        background:white; box-shadow:0 1px 3px rgb(0 0 0 / 22%); transition:transform .15s;
+      }
+      .dsh-pp-switchInput:checked + .dsh-pp-switchTrack { background:var(--pp-brand) }
+      .dsh-pp-switchInput:checked + .dsh-pp-switchTrack::after { transform:translateX(14px) }
+      .dsh-pp-count { display:flex; align-items:center; flex:none; gap:5px; color:var(--pp-text2); font-size:12px }
+      .dsh-pp-settings .dsh-pp-countInput {
+        width:calc(var(--pp-digits,3) * 1ch + 20px); min-width:42px; height:27px; appearance:textfield;
+        padding:2px 5px; text-align:center; font-size:13px; font-variant-numeric:tabular-nums;
+        color:var(--pp-text); background:var(--pp-tint); border:1px solid var(--pp-border); border-radius:7px;
+      }
+      .dsh-pp-countInput::-webkit-outer-spin-button,.dsh-pp-countInput::-webkit-inner-spin-button { -webkit-appearance:none; margin:0 }
+      .dsh-pp-settings :is(.dsh-pp-countInput,.dsh-pp-select):hover:not(:disabled) { border-color:var(--pp-brand) }
+      .dsh-pp-settings .dsh-pp-off {
+        padding:11px; border-radius:8px; color:var(--pp-muted); background:var(--pp-tint); font-size:12px;
+      }
+      .dsh-pp-settings .dsh-pp-sourceNote {
+        display:flex; align-items:flex-start; gap:6px; font-size:12px; color:var(--pp-muted); margin-top:11px;
+      }
+      .dsh-pp-sourceNote svg { margin-top:2px }
+      .dsh-pp-keyboard { margin-top:18px; padding-block:18px; border-block:1px solid var(--pp-border) }
+      .dsh-pp-bindings { display:flex; gap:8px; margin-left:auto; flex-wrap:wrap }
+      .dsh-pp-settings .dsh-pp-btn {
+        display:inline-flex; justify-content:center; align-items:center; padding:6px 11px; min-height:31px; font-size:12px;
+        background:transparent; border:1px solid var(--pp-border2); border-radius:8px; text-align:center;
+      }
+      .dsh-pp-settings .dsh-pp-btn:hover:not(:disabled) { background:var(--pp-fill) }
+      .dsh-pp-settings .dsh-pp-btn[data-variant="primary"] { background:var(--pp-brand); color:#fff; border-color:var(--pp-brand) }
+      .dsh-pp-settings .dsh-pp-binding { background:var(--pp-tint); font-variant-numeric:tabular-nums; min-width:115px }
+      .dsh-pp-settings .dsh-pp-binding[data-recording="true"] { color:var(--pp-on); border-color:var(--pp-brand); background:var(--pp-brand-soft) }
+      .dsh-pp-alert,.dsh-pp-confirm {
+        display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:12px;
+        border:1px solid var(--pp-border); border-radius:10px; background:var(--pp-tint); font-size:12px;
+      }
+      .dsh-pp-confirm { margin-top:10px }
+      .dsh-pp-alert { border-color:var(--pp-danger); margin-bottom:12px }
+      .dsh-pp-confirm p,.dsh-pp-alert p { flex:1 1 200px }
+      .dsh-pp-settings .dsh-pp-fieldError { margin-top:8px; font-size:12px; color:var(--pp-danger) }
+      .dsh-pp-skeleton { display:grid; gap:14px; padding-bottom:12px }
+      .dsh-pp-skeletonRow { height:42px; border-radius:10px; background:var(--pp-fill); animation:dsh-pp-pulse 1.4s ease-in-out infinite }
+      .dsh-pp-skeletonRow:last-child { width:60%; height:16px }
+      @keyframes dsh-pp-pulse { 50% { opacity:.45 } }
+      .dsh-pp-meta,.dsh-pp-noteHead,.dsh-pp-link { display:flex; align-items:center; gap:6px; font-size:12px }
+      .dsh-pp-meta { padding-top:13px; flex-wrap:wrap; gap:8px 15px; color:var(--pp-text2) }
+      .dsh-pp-version { margin-right:auto; font-variant-numeric:tabular-nums }
+      .dsh-pp-link { color:var(--pp-text2); text-decoration:none; gap:3px }
+      .dsh-pp-link:hover,.dsh-pp-noteHead:hover { color:var(--pp-on) }
+      .dsh-pp-notes { margin-top:4px; color:var(--pp-text2) }
+      .dsh-pp-note { border-top:1px solid var(--pp-border) }
+      .dsh-pp-noteHead { list-style:none; cursor:pointer; padding:7px 0; width:fit-content; font-weight:500 }
+      .dsh-pp-note .dsh-pp-noteHead { width:100%; color:var(--pp-text); font-weight:600; padding:9px 0 }
+      .dsh-pp-note .dsh-pp-noteHead > svg:last-child { margin-left:auto }
+      .dsh-pp-noteHead::-webkit-details-marker { display:none }
+      .dsh-pp-settings details[open] > .dsh-pp-noteHead > svg:last-child { transform:rotate(180deg) }
+      .dsh-pp-noteItems { margin:0 0 12px; padding:0 0 0 18px; line-height:1.65; font-size:12px }
+      .dsh-pp-noteItems li + li { margin-top:3px }
+      @container pilot-settings (max-width:560px) {
+        .dsh-pp-choice { gap:5px; padding-inline:4px }
+        .dsh-pp-source { gap:7px }
+        .dsh-pp-sourceLabel { gap:5px }
+        .dsh-pp-keyboard .dsh-pp-row { flex-wrap:wrap }
+        .dsh-pp-keyboard .dsh-pp-label { flex:1 }
+        .dsh-pp-bindings { width:100%; order:1; justify-content:flex-start }
+      }
+      @container pilot-settings (max-width:475px) {
+        .dsh-pp-sources { grid-template-columns:1fr; gap:14px }
+        .dsh-pp-column,.dsh-pp-column + .dsh-pp-column { padding:0; border:none }
+        .dsh-pp-model { flex-direction:column; gap:10px; align-items:stretch }
+        .dsh-pp-model .dsh-pp-rail,.dsh-pp-selectWrap,.dsh-pp-settings .dsh-pp-select { width:100% }
+        .dsh-pp-source { gap:12px }
+        .dsh-pp-choice > svg { display:none }
+      }
+      @container pilot-settings (max-width:360px) {
+        .dsh-pp-choices { grid-template-columns:1fr; gap:2px }
+        .dsh-pp-choice { justify-content:flex-start; gap:9px; padding-inline:11px; min-height:32px }
+        .dsh-pp-choice > svg { display:block }
+        .dsh-pp-source { gap:6px }
+        .dsh-pp-meta { gap:8px }
+        .dsh-pp-settingsHead { flex-wrap:wrap; gap:5px }
+      }
+      @media (pointer:coarse) {
+        .dsh-pp-settings :is(.dsh-pp-select,.dsh-pp-countInput) { min-height:35px; font-size:16px }
+        .dsh-pp-source { min-height:46px }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        .dsh-pp-scope *,.dsh-pp-scope *::after { transition:none!important; animation:none!important }
+      }
+      @media (forced-colors:active) {
+        .dsh-pp-switchTrack { border:1px solid ButtonText }
+        .dsh-pp-switchTrack::after { background:ButtonText }
+        .dsh-pp-style input:checked + .dsh-pp-choice { outline:2px solid Highlight }
+      }
+    `;
 
     // The stylesheet is installed once per document, but it must also exist
     // when a surface (the settings page in particular) mounts on its own, long
@@ -236,237 +423,228 @@ window.__ModuleLoader__.load({
     const NS = 'prompt-pilot';
 
     const ZH_DICT = {
-      'prefs.running': '停止增强',
-      'label.idle': '把草稿改写得更清楚，保留你的原始要求',
-      'label.busy': '正在用当前模型增强提示词，点击可停止',
-      'label.undo': '回退到增强前的提示词',
-      'label.contextAware': '{base}（已参考本会话上下文）',
-      'context.group': '会话上下文',
-      'context.composerImages': '随提示词发送图片',
-      'context.composerFiles': '参考草稿文件文本',
-      'context.includeImages': '草稿图片内容',
-      'context.includeFileContents': '草稿文件内容',
-      'context.imageCount': '图片数上限',
-      'context.fileCount': '文件数上限',
-      'context.enabled': '参考本会话',
-      'context.images': '历史图片内容',
-      'context.files': '历史文件内容',
-      'shortcut.run': '增强提示词',
-      'tip.idle': '润色提示词 · Shift + 点击预览智能改写',
-      'preview.title': '智能改写',
-      'preview.original': '原稿',
-      'preview.suggestion': '建议稿',
-      'preview.apply': '应用改写',
-      'preview.keep': '保留原稿',
-      'preview.chars': '{count} 字',
-      'focus.general': '整理需求',
-      'focus.question': '澄清问题',
-      'focus.debug': '问题排查',
-      'focus.build': '开发与交付',
-      'focus.analysis': '分析与比较',
-      'focus.writing': '写作与表达',
-      'tip.busy': '停止润色',
-      'tip.undo': '恢复原稿',
-      'tip.error': '重新润色',
-      'state.refused': '输入框没有接受替换，草稿保持不变。',
-      'state.deferred': '消息正在发送，改写结果已保留，输入框空闲后自动写入。',
-      'state.failed': '增强失败，草稿保持不变。',
-      'state.failedWith': '增强失败：{reason}。点击可重试。',
-      'state.cancelled': '已停止增强，草稿保持不变。',
-      'state.stale': '增强已完成，但草稿在你离开期间被改动，结果未写入。',
-      'state.transport': '增强接口不可用（HTTP {status}），请确认插件已启用。',
-      'state.imagesSkipped': '有 {count} 张图片未能读取，本次增强未参考它们。',
-      'state.evidenceSkipped': '有 {count} 个附件未能读取，本次增强未参考它们。',
-      'state.noRewrite': '这次没有改写',
-      'state.unchanged': '本次未改写。',
-      'reason.constraint-lost': '建议稿可能遗漏原文中的限制、数值或引用，已保留原稿。',
-      'reason.intent-changed': '模型可能直接回答了问题或改变了任务，已保留原稿。',
-      'reason.output-too-long': '建议稿过长，已保留原稿，避免截断内容。',
-      'reason.rewrite': '已优化表达与要求结构。',
-      'reason.punctuation-only': '仅有标点或空白变化，已保留原稿。',
-      'reason.model-unchanged': '模型未提出实质改写，已保留原稿。',
-      'reason.question-trimmed': '已移除追问，只保留可用改写。',
-      'reason.legacy-fallback': '已用兼容规则完成改写。',
-      'reason.question-dropped': '未获得可用改写，已保留原稿。',
-      'nav': '提示词领航',
-      'mode.standard': '建议：标准模式',
-      'mode.ptc': '建议：PTC 模式',
-      'mode.chat': '建议：聊天模式',
-      'mode.minimal': '建议：极简模式',
-      'mode.cordis': '建议：创造模式',
-      'mode.confirm': '发送前请确认对话模式',
-      'skill.likely': '很可能用到',
-      'skill.possible': '可能用到',
-      'skill.copy': '复制技能名',
-      'skill.copied': '已复制',
-      'skill.copyFailed': '复制失败',
-      'settings.shortcut.conflict': '与「{commands}」冲突，未生效。',
-      'settings.shortcut.rejected': '快捷键不可用：{reason}',
-      'settings.shortcut.unavailable': '当前环境不支持自定义快捷键。',
-      "prefs.title": "改写偏好",
-      "prefs.intro": "点击笔尖按下方偏好润色。按住 Shift 点击可单次预览智能改写，确认后才替换原稿。",
-      "prefs.feedback": "反馈问题",
+      "label.undo": "已优化草稿，再次点击可撤销。",
+      "label.contextAware": "{base}（已参考本会话上下文）",
+      "shortcut.run": "优化提示词",
+      "focus.question": "澄清问题",
+      "focus.debug": "问题排查",
+      "focus.build": "开发与交付",
+      "focus.analysis": "分析与比较",
+      "focus.writing": "写作与表达",
+      "state.refused": "输入框没有接受替换，草稿保持不变。",
+      "state.failed": "优化失败",
+      "state.failedWith": "优化失败，{reason}",
+      "error.NETWORK": "未能连接到模型服务，请检查网络或服务地址后重试。",
+      "error.TRANSPORT": "模型连接在返回完整内容前中断，原稿已保留。",
+      "error.TIMEOUT": "模型服务响应超时，原稿已保留。请稍后重试。",
+      "error.MODEL_CHANGED": "会话模型已变化，草稿未发送。请确认输入框中的模型后重试。",
+      "error.MODEL_SWITCHING": "会话正在切换模型，切换完成后请再点一次优化。",
+      "state.cancelled": "已停止优化，原稿未变。",
+      "state.stale": "草稿已变更，未写入过期结果。",
+      "state.transport": "优化接口不可用（HTTP {status}），请确认插件已启用。",
+      "state.evidenceSkipped": "有 {count} 个附件未能读取，本次未参考。",
+      "state.noRewrite": "已保留原稿",
+      "state.unchanged": "本次未改写。",
+      "reason.constraint-lost": "建议稿可能遗漏原文中的限制、数值或引用，已保留原稿。",
+      "reason.intent-changed": "模型可能直接回答了问题或改变了任务，已保留原稿。",
+      "reason.output-too-long": "建议稿过长，已保留原稿，避免截断内容。",
+      "reason.punctuation-only": "仅有标点或空白变化，已保留原稿。",
+      "reason.model-unchanged": "模型未提出实质改写，已保留原稿。",
+      "reason.question-trimmed": "已移除追问，只保留可用改写。",
+      "reason.legacy-fallback": "已用兼容规则完成改写。",
+      "reason.question-dropped": "未获得可用改写，已保留原稿。",
+      "nav": "提示词领航",
+      "mode.standard": "建议：标准模式",
+      "mode.ptc": "建议：PTC 模式",
+      "mode.chat": "建议：聊天模式",
+      "mode.minimal": "建议：极简模式",
+      "mode.cordis": "建议：创造模式",
+      "mode.confirm": "发送前请确认对话模式",
+      "skill.likely": "优先使用",
+      "skill.possible": "可选",
+      "skill.copy": "复制名称",
+      "skill.copied": "已复制",
+      "skill.copyFailed": "复制失败",
+      "settings.shortcut.conflict": "与「{commands}」冲突，未生效。",
+      "settings.shortcut.rejected": "快捷键不可用：{reason}",
+      "settings.shortcut.unavailable": "当前环境不支持自定义快捷键。",
       "prefs.loading": "正在读取偏好设置…",
-      "prefs.retry": "重试",
       "prefs.saving": "正在保存…",
-      "prefs.saved": "更改已保存",
       "prefs.failure": "未保存，仍使用之前的设置。",
       "prefs.loadError": "暂时无法读取设置。",
-      "prefs.strategy": "改写方式",
-      "prefs.legacy": "忠实润色",
-      "prefs.intent-first": "展开意图",
-      "prefs.workbuddy": "智能改写 · WorkBuddy 风格",
-      "prefs.legacyHint": "保留原意和具体信息，只补充执行所需的条件。",
-      "prefs.intent-firstHint": "展开目标、输入和验收要求，适合简短草稿。",
-      "prefs.workbuddyHint": "按任务调整写法，提问保留问意，排错写清现象，执行任务突出目标和验收条件。",
-      "prefs.model": "改写模型",
-      "prefs.fixed": "固定模型",
+      "prefs.retry": "重试",
       "prefs.follow": "跟随当前会话",
-      "prefs.catalog": "暂时无法读取模型列表。",
-      "prefs.context": "参考会话文字",
-      "prefs.contextHint": "参考此前的文字消息。历史图片和文件可单独开启。",
-      "prefs.images": "参考草稿图片",
-      "prefs.imagesHint": "数量可自行设置，0 表示不发送图片。单张及总大小受附件服务限制。",
-      "prefs.files": "读取附件内容",
-      "prefs.filesHint": "每个文本文件最多 5 MiB，摘取前 6000 字符。其他格式、关闭或设为 0 时仅参考文件名。",
-      "context.imagesHint": "数量可自行设置，0 表示不发送历史图片。",
-      "context.filesHint": "设为 0 时不读取内容；关闭后仍会参考文件名（参考会话开启时）。",
-      "prefs.privacy": "参考范围",
-      "prefs.shortcut": "键盘操作",
-      "prefs.enabled": "使用快捷键",
       "prefs.record": "录制组合键",
       "prefs.escape": "按组合键，或按 Esc 取消",
-      "prefs.reset": "还原默认组合键",
-      "prefs.binding": "组合键",
       "prefs.confirmReset": "还原为默认组合键？当前自定义的快捷键会被覆盖。",
       "prefs.confirmYes": "还原",
       "prefs.confirmNo": "取消",
       "prefs.dismiss": "关闭提示",
-      "prefs.details": "查看改写建议",
-      "prefs.latest": "最新",
-      "prefs.group.rewrite": "改写",
-      "prefs.group.sources": "参考来源",
-      "prefs.group.controls": "键盘",
-      "prefs.notes": "版本记录",
+      "language": "zh",
+      "tip.history": "可参考会话历史",
+      "tip.empty": "先输入草稿",
+      "tip.idle": "优化提示词",
+      "tip.busy": "停止优化",
+      "tip.error": "重新优化",
+      "tip.undo": "撤销优化，恢复原稿",
+      "state.done": "已优化",
+      "skill.title": "技能建议",
+      "prefs.title": "改写方式",
+      "prefs.automatic": "自动保存",
+      "prefs.saved": "已保存",
+      "prefs.workbuddy": "WorkBuddy",
+      "prefs.workbuddyHint": "默认按任务调整表达，保留提问、数字和关键限制。",
+      "prefs.legacy": "忠实润色",
+      "prefs.legacyHint": "理顺句子，保留原意和细节。",
+      "prefs.intent-first": "展开意图",
+      "prefs.intent-firstHint": "结合上下文，明确目标和交付要求。",
+      "prefs.model": "优化模型",
+      "prefs.fixed": "仅用于优化草稿，不影响对话模型。",
+      "prefs.followHint": "与当前对话使用同一模型。",
+      "prefs.catalog": "模型列表暂时不可用",
+      "prefs.missing": "当前模型未在列表中，已保留原选择。",
+      "prefs.history": "会话历史",
+      "prefs.historyHint": "优先参考相关消息",
+      "prefs.historyOff": "不参考此前的消息",
+      "prefs.historyDisabled": "开启后可单独选择历史图片和文件。",
+      "prefs.draft": "当前草稿",
+      "prefs.draftHint": "始终参考草稿文字",
+      "prefs.picture": "图片内容",
+      "prefs.document": "文件文本",
+      "prefs.composerImages": "草稿图片内容",
+      "prefs.composerFiles": "草稿文件文本",
+      "prefs.contextEnabled": "参考会话历史",
+      "prefs.contextImages": "历史图片内容",
+      "prefs.contextFileContents": "历史文件文本",
+      "prefs.composerImageCount": "草稿图片数上限",
+      "prefs.composerFileCount": "草稿文件数上限",
+      "prefs.contextImageCount": "历史图片数上限",
+      "prefs.contextFileCount": "历史文件数上限",
+      "prefs.imagesUnit": "张",
+      "prefs.filesUnit": "份",
+      "prefs.sourceNote": "数量为 0 时跳过内容。文件文本关闭或格式不支持时，仅参考文件名。",
+      "prefs.shortcut": "键盘快捷键",
+      "prefs.shortcutHint": "与笔尖一样，可优化、停止或撤销。",
+      "prefs.shortcutEnabled": "启用快捷键",
+      "prefs.reset": "恢复默认",
+      "prefs.details": "查看优化详情",
+      "prefs.notes": "更新记录",
+      "prefs.group.sources": "参考内容",
       "prefs.project": "项目主页",
+      "prefs.feedback": "反馈问题",
+      "prefs.latest": "当前版本",
     };
 
     const EN_DICT = {
-      'prefs.running': 'Stop enhancing',
-      'label.idle': 'Make the draft clearer while preserving your requirements',
-      'label.busy': 'Enhancing the draft with the current model; click to stop',
-      'label.undo': 'Restore the prompt from before enhancement',
-      'label.contextAware': '{base} (used this session context)',
-      'context.group': 'Conversation context',
-      'context.composerImages': 'Composer images',
-      'context.composerFiles': 'Composer files',
-      'context.includeImages': 'Draft image content',
-      'context.includeFileContents': 'Draft file content',
-      'context.imageCount': 'Image limit',
-      'context.fileCount': 'File limit',
-      'context.enabled': 'Use conversation context',
-      'context.images': 'Historical image content',
-      'context.files': 'Historical file content',
-      'shortcut.run': 'Enhance prompt',
-      'tip.idle': 'Polish prompt · Shift + click to preview a smart rewrite',
-      'preview.title': 'Smart rewrite',
-      'preview.original': 'Original',
-      'preview.suggestion': 'Suggestion',
-      'preview.apply': 'Apply rewrite',
-      'preview.keep': 'Keep original',
-      'preview.chars': '{count} characters',
-      'focus.general': 'Task',
-      'focus.question': 'Question',
-      'focus.debug': 'Troubleshooting',
-      'focus.build': 'Development',
-      'focus.analysis': 'Analysis',
-      'focus.writing': 'Writing',
-      'tip.busy': 'Stop polishing',
-      'tip.undo': 'Restore draft',
-      'tip.error': 'Retry polishing',
-      'state.refused': 'The composer refused the replacement; the draft is unchanged.',
-      'state.deferred': 'A message is in flight; the rewrite is kept and lands once the composer is idle.',
-      'state.failed': 'Enhancement failed; the draft is unchanged.',
-      'state.failedWith': 'Enhancement failed: {reason}. Click to retry.',
-      'state.cancelled': 'Enhancement stopped; the draft is unchanged.',
-      'state.stale': 'The rewrite finished, but the draft changed while you were away, so it was not applied.',
-      'state.transport': 'The enhancement endpoint is unavailable (HTTP {status}); check that the plugin is enabled.',
-      'state.imagesSkipped': '{count} image(s) could not be read; this enhancement did not use them.',
-      'state.evidenceSkipped': '{count} attachment(s) could not be read; this enhancement did not use them.',
-      'state.noRewrite': 'Nothing was rewritten this time.',
-      'state.unchanged': 'No rewrite applied.',
-      'reason.constraint-lost': 'The suggestion may have lost a constraint, value or reference. Your draft was kept.',
-      'reason.intent-changed': 'The suggestion may have answered the question or changed the task. Your draft was kept.',
-      'reason.output-too-long': 'The suggestion was too long. Your original draft was kept intact.',
-      'reason.rewrite': 'Clarity and requirement structure were improved.',
-      'reason.punctuation-only': 'Only punctuation or spacing changed; the original was kept.',
-      'reason.model-unchanged': 'The model proposed no substantive rewrite; the original was kept.',
-      'reason.question-trimmed': 'Follow-up questions were removed; the usable rewrite was kept.',
-      'reason.legacy-fallback': 'The rewrite was completed with the compatibility rules.',
-      'reason.question-dropped': 'No usable rewrite was produced; the original was kept.',
-      'nav': 'Prompt Pilot',
-      'mode.standard': 'Suggested: Standard',
-      'mode.ptc': 'Suggested: PTC',
-      'mode.chat': 'Suggested: Chat',
-      'mode.minimal': 'Suggested: Minimal',
-      'mode.cordis': 'Suggested: Creator',
-      'mode.confirm': 'Check the conversation mode before sending',
-      'skill.likely': 'Likely needed',
-      'skill.possible': 'Possibly needed',
-      'skill.copy': 'Copy skill names',
-      'skill.copied': 'Copied',
-      'skill.copyFailed': 'Copy failed',
-      'settings.shortcut.conflict': 'Conflicts with "{commands}", not applied.',
-      'settings.shortcut.rejected': 'Shortcut unavailable: {reason}',
-      'settings.shortcut.unavailable': 'This environment does not support custom shortcuts.',
-      "prefs.title": "Rewrite preferences",
-      "prefs.intro": "Click the nib to use your preferences. Shift + click to preview a one-off smart rewrite before applying it.",
-      "prefs.feedback": "Report an issue",
+      "label.undo": "Draft updated. Click again to undo.",
+      "label.contextAware": "{base} (used this session context)",
+      "shortcut.run": "Optimize prompt",
+      "focus.question": "Question",
+      "focus.debug": "Troubleshooting",
+      "focus.build": "Development",
+      "focus.analysis": "Analysis",
+      "focus.writing": "Writing",
+      "state.refused": "The composer refused the replacement; the draft is unchanged.",
+      "state.failed": "Could not rewrite",
+      "state.failedWith": "Could not rewrite. {reason}",
+      "error.NETWORK": "Could not connect. Check your network and the provider address.",
+      "error.TRANSPORT": "The connection ended before the full reply arrived. Your draft is unchanged.",
+      "error.TIMEOUT": "The model request timed out. Your draft is unchanged.",
+      "error.MODEL_CHANGED": "The conversation model changed. Review the selection and retry.",
+      "error.MODEL_SWITCHING": "Wait for the model switch to finish and retry.",
+      "state.cancelled": "Stopped. The original is unchanged.",
+      "state.stale": "The draft changed. The previous result was discarded.",
+      "state.transport": "Could not reach the plugin (HTTP {status}). Check that it is enabled.",
+      "state.evidenceSkipped": "Skipped {count} unreadable attachment(s).",
+      "state.noRewrite": "Original kept",
+      "state.unchanged": "No rewrite applied.",
+      "reason.constraint-lost": "The suggestion may have lost a constraint, value or reference. Your draft was kept.",
+      "reason.intent-changed": "The suggestion may have answered the question or changed the task. Your draft was kept.",
+      "reason.output-too-long": "The suggestion was too long. Your original draft was kept intact.",
+      "reason.punctuation-only": "Only punctuation or spacing changed; the original was kept.",
+      "reason.model-unchanged": "The model proposed no substantive rewrite; the original was kept.",
+      "reason.question-trimmed": "Follow-up questions were removed; the usable rewrite was kept.",
+      "reason.legacy-fallback": "The rewrite was completed with the compatibility rules.",
+      "reason.question-dropped": "No usable rewrite was produced; the original was kept.",
+      "nav": "Prompt Pilot",
+      "mode.standard": "Suggested: Standard",
+      "mode.ptc": "Suggested: PTC",
+      "mode.chat": "Suggested: Chat",
+      "mode.minimal": "Suggested: Minimal",
+      "mode.cordis": "Suggested: Creator",
+      "mode.confirm": "Check the conversation mode before sending",
+      "skill.likely": "Likely",
+      "skill.possible": "Optional",
+      "skill.copy": "Copy names",
+      "skill.copied": "Copied",
+      "skill.copyFailed": "Copy failed",
+      "settings.shortcut.conflict": "Conflicts with \"{commands}\", not applied.",
+      "settings.shortcut.rejected": "Shortcut unavailable: {reason}",
+      "settings.shortcut.unavailable": "This environment does not support custom shortcuts.",
       "prefs.loading": "Reading preferences…",
-      "prefs.retry": "Retry",
       "prefs.saving": "Saving…",
-      "prefs.saved": "Changes saved",
       "prefs.failure": "Not saved. Your previous setting is still in use.",
       "prefs.loadError": "Preferences could not be loaded.",
-      "prefs.strategy": "Rewrite style",
-      "prefs.legacy": "Faithful edit",
-      "prefs.intent-first": "Develop the brief",
-      "prefs.workbuddy": "Smart rewrite · WorkBuddy style",
-      "prefs.legacyHint": "Preserve the original facts and clarify what is needed to act.",
-      "prefs.intent-firstHint": "Expand a short draft into a brief with inputs and acceptance criteria.",
-      "prefs.workbuddyHint": "Keep questions open, clarify symptoms for debugging and highlight outcomes and checks for tasks.",
-      "prefs.model": "Rewrite model",
-      "prefs.fixed": "Use a specific model",
+      "prefs.retry": "Retry",
       "prefs.follow": "Follow this conversation",
-      "prefs.catalog": "The model list is unavailable.",
-      "prefs.context": "Include earlier messages",
-      "prefs.contextHint": "Use earlier text messages from this conversation only; historical images and files are controlled by the two switches below.",
-      "prefs.images": "Include draft images",
-      "prefs.imagesHint": "Choose any image count; 0 sends no images. Per-image and total size follow attachment service limits.",
-      "prefs.files": "Read attached files",
-      "prefs.filesHint": "Read up to 6,000 characters per text file (5 MiB max). Other formats, off or zero use names only.",
-      "context.imagesHint": "Choose any image count; 0 sends no historical images.",
-      "context.filesHint": "0 reads no content; names are still included when off and conversation context is on.",
-      "prefs.privacy": "Sources",
-      "prefs.shortcut": "Keyboard controls",
-      "prefs.enabled": "Enable shortcut",
       "prefs.record": "Record binding",
       "prefs.escape": "Press a combination, or Esc to cancel",
-      "prefs.reset": "Restore default binding",
-      "prefs.binding": "Binding",
       "prefs.confirmReset": "Restore the default binding? Your custom shortcut will be replaced.",
       "prefs.confirmYes": "Restore",
       "prefs.confirmNo": "Cancel",
       "prefs.dismiss": "Dismiss",
-      "prefs.details": "Show rewrite suggestions",
-      "prefs.latest": "Latest",
-      "prefs.group.rewrite": "Rewrite",
-      "prefs.group.sources": "Sources",
-      "prefs.group.controls": "Keyboard",
+      "language": "en",
+      "tip.history": "Conversation history available",
+      "tip.empty": "Write a draft first",
+      "tip.idle": "Optimize prompt",
+      "tip.busy": "Stop optimizing",
+      "tip.error": "Retry optimization",
+      "tip.undo": "Undo and restore the original",
+      "state.done": "Draft updated",
+      "skill.title": "Suggested skills",
+      "prefs.title": "Rewrite style",
+      "prefs.automatic": "Auto-save",
+      "prefs.saved": "Saved",
+      "prefs.workbuddy": "WorkBuddy",
+      "prefs.workbuddyHint": "By default, adapt to the task and keep questions, numbers and constraints intact.",
+      "prefs.legacy": "Faithful edit",
+      "prefs.legacyHint": "Smooth the wording while keeping the original meaning.",
+      "prefs.intent-first": "Expand intent",
+      "prefs.intent-firstHint": "Use context to clarify the goal and expected result.",
+      "prefs.model": "Rewrite model",
+      "prefs.fixed": "Applies only to rewrites. Your chat model stays the same.",
+      "prefs.followHint": "Uses the model selected for this conversation.",
+      "prefs.catalog": "Models are unavailable",
+      "prefs.missing": "The saved model is missing from the list. Your selection is preserved.",
+      "prefs.history": "Conversation history",
+      "prefs.historyHint": "Prioritize relevant messages",
+      "prefs.historyOff": "Earlier messages are excluded",
+      "prefs.historyDisabled": "Turn on history to include earlier images or files.",
+      "prefs.draft": "Current draft",
+      "prefs.draftHint": "Always include the draft text",
+      "prefs.picture": "Images",
+      "prefs.document": "File text",
+      "prefs.composerImages": "Draft images",
+      "prefs.composerFiles": "Draft file text",
+      "prefs.contextEnabled": "Include conversation history",
+      "prefs.contextImages": "History images",
+      "prefs.contextFileContents": "History file text",
+      "prefs.composerImageCount": "Draft image limit",
+      "prefs.composerFileCount": "Draft file limit",
+      "prefs.contextImageCount": "History image limit",
+      "prefs.contextFileCount": "History file limit",
+      "prefs.sourceNote": "A limit of 0 skips content. Disabled or unsupported files contribute names only.",
+      "prefs.shortcut": "Keyboard shortcut",
+      "prefs.shortcutHint": "Like the nib, this rewrites, stops or undoes.",
+      "prefs.shortcutEnabled": "Enable shortcut",
+      "prefs.reset": "Restore default",
+      "prefs.details": "View rewrite details",
       "prefs.notes": "Release notes",
-      "prefs.project": "Project home",
+      "prefs.group.sources": "Sources",
+      "prefs.project": "GitHub",
+      "prefs.feedback": "Report an issue",
+      "prefs.latest": "Current",
     };
-
 
     // ======================================================================
     // Draft coordinate math
@@ -733,6 +911,15 @@ window.__ModuleLoader__.load({
     // Per-session enhancement state. The composer seat reads this to decide what
     // its single button should do right now (enhance, stop, or undo), and the
     // keyboard command reaches the same trigger through activeTrigger.
+    const STYLES = ['workbuddy', 'legacy', 'intent-first'];
+    const DEFAULT_STYLE = STYLES[0];
+    const validStyle = key => STYLES.includes(key) ? key : DEFAULT_STYLE;
+    const composerPreferences = (values = {}) => ({
+      ruleSet: validStyle(values.ruleSet),
+      shortcutEnabled: values.shortcutEnabled === true,
+      contextEnabled: (values.contextEnabled ?? values.referenceContext ?? true) === true,
+    });
+
     const taskStore = (() => {
       const tasks = new Map();
       const listeners = new Set();
@@ -740,6 +927,8 @@ window.__ModuleLoader__.load({
       let activeSessionId = null;
       let lastHostFire = 0;
       let shortcutAllowed = false;
+      const preferenceListeners = new Set();
+      let policyGeneration = 0;
 
       const emit = () => {
         version += 1;
@@ -759,6 +948,7 @@ window.__ModuleLoader__.load({
 
       const patch = (sessionId, changes) => {
         const task = ensure(sessionId);
+        if (Object.hasOwn(changes,'failure')) task.failedModel = null;
         Object.assign(task, changes);
         if (changes.controller === null) {
           task.origin = '';
@@ -791,6 +981,17 @@ window.__ModuleLoader__.load({
           shortcutAllowed = value === true;
         },
         shortcutAllowed: () => shortcutAllowed,
+        policyGeneration: () => policyGeneration,
+        listenToSettings(listener) {
+          preferenceListeners.add(listener);
+          return () => preferenceListeners.delete(listener);
+        },
+        savedPreferences(values) {
+          const next = composerPreferences(values);
+          policyGeneration++;
+          shortcutAllowed = next.shortcutEnabled;
+          for (const notify of preferenceListeners) notify(next);
+        },
         markHostFire: () => {
           lastHostFire = Date.now();
         },
@@ -799,7 +1000,29 @@ window.__ModuleLoader__.load({
     })();
 
     // Module-level services, resolved in apply() and read lazily by components.
-    let sessionService;
+    let modelSelectionFor = () => undefined;
+
+    // Read exactly what the DSH picker shows, at click time. A retained tab can
+    // outlive its host agent. Never forward catalog data or agent controls.
+    function readModelSelection(ctx, id) {
+      if (typeof id !== 'string' || !id) return;
+      const pair = value => typeof value?.provider === 'string' && value.provider.trim()
+        && typeof value.model === 'string' && value.model.trim()
+        ? { provider:value.provider, model:value.model } : undefined;
+      let directory;
+      try {
+        directory = ctx.get?.('modelDirectories')?.directoryFor?.(id)?.store?.getSnapshot?.();
+        if (directory?.status === 'selecting') return { selecting:true };
+        const visible = pair(directory?.current);
+        if (visible && directory.status === 'ready') return visible;
+      } catch { /* The model picker service is optional. */ }
+      try {
+        const projections = ctx.get?.('sessions')?.binding?.(id)?.session?.projections;
+        const selected = projections?.faceOf?.('modelSelection')?.getSnapshot?.();
+        return pair(selected?.next) ?? pair(selected?.lastUsed) ?? pair(directory?.current);
+      } catch { return pair(directory?.current); }
+    }
+
     let conversationResolver = () => undefined;
 
     const resolveConversation = (ctx) => {
@@ -846,7 +1069,7 @@ window.__ModuleLoader__.load({
       const isMac = typeof navigator === 'object' && /Mac/iu.test(navigator.platform ?? '');
       const order = ['primary', 'alt', 'shift'];
       const glyphs = isMac
-        ? { primary: '⌃', alt: '⌥', shift: '⇧' }
+        ? { primary: '⌘', alt: '⌥', shift: '⇧' }
         : { primary: 'Ctrl', alt: 'Alt', shift: 'Shift' };
       const parts = order.filter((key) => binding.modifiers.includes(key)).map((key) => glyphs[key]);
       let key = binding.code;
@@ -867,42 +1090,42 @@ window.__ModuleLoader__.load({
     // Status widgets
     // ======================================================================
 
-    /** One line of mode advice: the mode name plus a short reason. */
     const ModeStatus = ({ mode, reason, t }) =>
       h('div', { className: 'dsh-pp_modeLine' },
-        h('span', { className: 'dsh-pp_modeName' }, t('mode.' + mode, { defaultValue: t('mode.confirm') })),
-        typeof reason === 'string' && reason.length > 0 ? h('span', { className: 'dsh-pp_modeReason', title: reason }, reason) : null,
+        h('strong', { className: 'dsh-pp_modeName' }, mode ? t('mode.' + mode) : t('mode.confirm')),
+        reason ? h('span', { className: 'dsh-pp_modeReason' }, reason) : null,
       );
 
-    /** One tier of skill names; renders nothing when the tier is empty. */
-    const SkillTier = ({ label, names }) => {
-      const items = Array.isArray(names) ? names : [];
-      return h('div', { className: 'dsh-pp_skillLine' },
-        h('span', { className: 'dsh-pp_skillTier' }, label),
-        h('span', { className: 'dsh-pp_skillNames' }, items.length ? items.join('、') : '—'),
-      );
-    };
+    const SkillTier = ({ label, names }) => names.length ? h('div', { className:'dsh-pp_skillLine' },
+      h('span', { className:'dsh-pp_skillTier' }, label),
+      h('div', { className:'dsh-pp_skillNames' }, names.map(name => h('code', { key:name }, name))),
+    ) : null;
 
-    /** Skill suggestions in two tiers with a one-click copy of the names. */
     const SkillStatus = ({ skillAdvice, t }) => {
       const [copyState, setCopyState] = useState('idle');
+      const resetCopy = useRef(null);
+      useEffect(() => () => clearTimeout(resetCopy.current), []);
       const copy = async () => {
-        const lines = [[t('skill.likely'), skillAdvice.likely ?? []], [t('skill.possible'), skillAdvice.possible ?? []]];
-        const text = lines.map(([label, names]) => `${label}: ${names.length ? names.join(' ') : '—'}`).join('\n');
+        const names = [[t('skill.likely'),skillAdvice.likely], [t('skill.possible'),skillAdvice.possible]]
+          .filter(([,list]) => list.length)
+          .map(([label,list]) => label + ': ' + list.join(' '));
         try {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(names.join('\n'));
           setCopyState('copied');
         } catch {
           setCopyState('error');
         }
-        setTimeout(() => setCopyState('idle'), 1500);
+        clearTimeout(resetCopy.current);
+        resetCopy.current = setTimeout(() => setCopyState('idle'), 1500);
       };
       return h('div', { className: 'dsh-pp_skillBox' },
-        h(SkillTier, { label: t('skill.likely'), names: skillAdvice.likely ?? [] }),
-        h(SkillTier, { label: t('skill.possible'), names: skillAdvice.possible ?? [] }),
-        h('button', { type: 'button', className: 'dsh-pp_copyBtn', onClick: copy, title: t('skill.copy') },
-          copyState === 'copied' ? t('skill.copied') : copyState === 'error' ? t('skill.copyFailed') : h(CopyIcon, { size: 12 }),
-        ),
+        h('div', { className:'dsh-pp_skillHead' },
+          h('strong', null, t('skill.title')),
+          h('button', { type:'button', className:'dsh-pp_copyBtn', onClick:copy, 'aria-live':'polite' },
+            copyState === 'copied' ? glyph('check', 13) : h(CopyIcon, { size:13 }),
+            copyState === 'copied' ? t('skill.copied') : copyState === 'error' ? t('skill.copyFailed') : t('skill.copy'))),
+        h(SkillTier, { label:t('skill.likely'), names:skillAdvice.likely }),
+        h(SkillTier, { label:t('skill.possible'), names:skillAdvice.possible }),
       );
     };
 
@@ -915,18 +1138,17 @@ window.__ModuleLoader__.load({
      *
      * Everything it shows lives inside one button plus one floating frame: the
      * button enhances (or stops, or undoes), the frame carries mode advice,
-     * skill suggestions and the last failure. The control appears only when
-     * there is something to act on.
+     * skill suggestions and the last failure. An empty draft leaves the control
+     * visible but inactive so its location never changes.
      */
     function EnhanceControl({ sessionId, useInput, inputActions, t, useSession }) {
       const tipRef = useRef(null);
-      const previewRef = useRef(null);
       const detailsRef = useRef(null);
       const tipCleanup = useRef(null);
       const hideTip = () => tipCleanup.current?.();
       const showTip = event => {
         const button = event.currentTarget, tip = tipRef.current;
-        if (event.pointerType === 'touch' || !tip?.showPopover || !tip.isConnected) return;
+        if (detailsRef.current || event.pointerType === 'touch' || !tip?.showPopover || !tip.isConnected) return;
         hideTip();
         const view = button.ownerDocument.defaultView;
         tip.textContent = button.dataset.tip;
@@ -968,6 +1190,7 @@ window.__ModuleLoader__.load({
 
       const [, bump] = useState(0);
       const [dismissed, setDismissed] = useState(true);
+      const [hasHistory, setHasHistory] = useState(false);
       useEffect(() => taskStore.subscribe(() => bump((value) => value + 1)), []);
       const task = taskStore.ensure(sessionId);
       const busy = task.phase === 'running';
@@ -978,74 +1201,69 @@ window.__ModuleLoader__.load({
       const restore = task.restore;
       const contextAware = task.contextAware === true;
       useEffect(() => { setDismissed(true); }, [sessionId, draftRev, draft, busy]);
+      useEffect(() => { setHasHistory(false); }, [sessionId]);
       useEffect(() => {
         const panel = detailsRef.current;
         if (dismissed || !panel?.showPopover || !panel.isConnected) return;
-        const anchor = panel.parentElement.parentElement;
+        const anchor = panel.parentElement;
         const view = panel.ownerDocument.defaultView;
         const position = () => {
           const rect = anchor.getBoundingClientRect();
           const {width,height} = panel.getBoundingClientRect();
           const below = rect.bottom + 8;
-          const top = below + height < view.innerHeight - 8 ? below : rect.top - height - 8;
-          panel.style.top = Math.max(8,top) + 'px';
+          const roomAbove = rect.top - 16;
+          const roomBelow = view.innerHeight - below - 8;
+          const above = roomBelow < height && roomAbove >= roomBelow;
+          const top = above ? rect.top - height - 8 : below;
+          panel.style.top = Math.max(8,Math.min(top, view.innerHeight - height - 8)) + 'px';
           panel.style.left = Math.max(8,Math.min(rect.right - width,view.innerWidth - width - 8)) + 'px';
         };
-        const escape = event => { if (event.key === 'Escape') setDismissed(true); };
+        const escape = event => {
+          if (event.key === 'Escape') {
+            setDismissed(true);
+            if (panel.contains(panel.ownerDocument.activeElement)) anchor.querySelector('button')?.focus();
+          }
+        };
+        const outside = event => { if (!anchor.contains(event.target)) setDismissed(true); };
         panel.showPopover();
         position();
         view.addEventListener('scroll',position,true);
         view.addEventListener('resize',position);
         view.addEventListener('keydown',escape,true);
+        view.addEventListener('pointerdown',outside,true);
         return () => {
           view.removeEventListener('scroll',position,true);
           view.removeEventListener('resize',position);
           view.removeEventListener('keydown',escape,true);
+          view.removeEventListener('pointerdown',outside,true);
           if (panel.isConnected) panel.hidePopover();
         };
       }, [dismissed, sessionId, draftRev, busy, failure, notice]);
 
-      // Composer policy and context status are polled as a pair: both come from
-      // the host, both only matter between runs, and one fetch each keeps the
-      // seat quiet.
-
-      const [willUseContext, setWillUseContext] = useState(false);
-
-      const contextEnabledRef = useRef(false);
-
+      const [preferences, setPreferences] = useState({ ruleSet:DEFAULT_STYLE, contextEnabled:false });
+      useEffect(() => taskStore.listenToSettings(setPreferences), []);
       useEffect(() => {
-        let alive = true;
         const controller = new AbortController();
-        (async () => {
+        const {signal} = controller;
+        const generation = taskStore.policyGeneration();
+        // Keep the style and shortcut in sync even on hosts without a history endpoint.
+        const read = async (url,apply) => {
           try {
-            const [policyResponse, contextResponse] = await Promise.all([
-              fetch('/api/prompt-pilot/settings?scope=composer', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal }),
-              fetch('/api/prompt-pilot/context-status?sessionId=' + encodeURIComponent(sessionId ?? ''), { credentials: 'same-origin', cache: 'no-store', signal: controller.signal }),
-            ]);
-            if (!alive) return;
-            if (policyResponse.ok) {
-              const body = await policyResponse.json();
-              if (alive && body?.ok === true) {
-                const values = body.values || {};
-                contextEnabledRef.current = (values.contextEnabled ?? values.referenceContext ?? true) === true;
-                const shortcut = values.shortcutEnabled === true;
-                taskStore.setShortcutAllowed(shortcut);
-              }
-            }
-            if (contextResponse.ok) {
-              const body = await contextResponse.json();
-              if (alive && body?.ok === true) {
-                setWillUseContext(contextEnabledRef.current && body.hasContext === true);
-              }
-            }
-          } catch {
-            // An unreadable policy costs only the context dot; the seat stays.
-          }
-        })();
-        return () => {
-          alive = false;
-          controller.abort();
+            const response = await fetch(url, { credentials:'same-origin', cache:'no-store', signal });
+            if (!response.ok || signal.aborted) return;
+            const body = await response.json();
+            if (body?.ok === true && !signal.aborted) apply(body);
+          } catch { /* A failed status read must not block the composer. */ }
         };
+        read('/api/prompt-pilot/settings?scope=composer', body => {
+          if (generation !== taskStore.policyGeneration()) return;
+          const next = composerPreferences(body.values);
+          setPreferences(next);
+          taskStore.setShortcutAllowed(next.shortcutEnabled);
+        });
+        read('/api/prompt-pilot/context-status?sessionId=' + encodeURIComponent(sessionId ?? ''),
+          body => setHasHistory(body.hasContext === true));
+        return () => controller.abort();
       }, [sessionId, task.phase]);
 
       const latestRev = useRef(draftRev);
@@ -1131,7 +1349,7 @@ window.__ModuleLoader__.load({
       };
 
       /** Run one enhancement against the host route. */
-      const run = async (preview = false) => {
+      const run = async () => {
         if (busy) {
           task.controller?.abort();
           return;
@@ -1148,6 +1366,7 @@ window.__ModuleLoader__.load({
         taskStore.patch(sessionId, { phase: 'running', failure: null, notice: null, announce: null, origin: before, originRev, originAttachments:attachmentKey, originMount:mount.current, controller });
         (async () => {
           try {
+            const modelSelection = modelSelectionFor(sessionId);
             const conversation = conversationResolver();
             const live = attachmentIds?.length ? await readComposerPolicy(controller.signal) : null;
             controller.signal.throwIfAborted();
@@ -1157,8 +1376,7 @@ window.__ModuleLoader__.load({
             ]);
             controller.signal.throwIfAborted();
             const payload = {
-              sessionId,
-              ...(preview ? {preview:true} : {}),
+              sessionId, modelSelection,
               draft: draftForModel(before, originOccurrences),
               wantModeAdvice: firstDraft === true,
               images: imageResult.images,
@@ -1176,7 +1394,15 @@ window.__ModuleLoader__.load({
             });
             if (!response.ok) throw new Error(t('state.transport', { status: response.status }));
             const body = await response.json();
-            if (controller.signal.aborted || taskStore.ensure(sessionId).controller !== controller) return; if (body?.ok !== true) throw new Error(body?.message ?? t('state.failed'));
+            if (controller.signal.aborted || taskStore.ensure(sessionId).controller !== controller) return;
+            const model = typeof body?.model === 'string' && !/\p{Cc}/u.test(body.model) ? body.model.trim() : '';
+            if (body?.ok !== true) {
+              const known = ['NETWORK','TIMEOUT','TRANSPORT','MODEL_CHANGED','MODEL_SWITCHING'].includes(body?.code);
+              const failure = known && (t('language') === 'en' || !body?.message)
+                ? t('error.' + body.code) : body?.message || t('state.failed');
+              taskStore.patch(sessionId, { failure, failedModel:model });
+              return;
+            }
             const text = typeof body.text === 'string' ? body.text : '';
             let modeAdvice = null;
             if (body.modeAdvice !== undefined && body.modeAdvice !== null) {
@@ -1193,7 +1419,7 @@ window.__ModuleLoader__.load({
               if (valid(body.skillAdvice.likely) && valid(body.skillAdvice.possible)) skillAdvice = body.skillAdvice;
             }
             if (text.length === 0) {
-              taskStore.patch(sessionId, { restore: null, notice: t('state.noRewrite'), announce: null });
+              taskStore.patch(sessionId, { restore: null, notice: t('state.unchanged'), announce: null });
               return;
             }
             // Completion only publishes to its session. Never retain or call the
@@ -1203,12 +1429,12 @@ window.__ModuleLoader__.load({
             const projection = draftForModel(before, originOccurrences);
             const suggestion = sanitizeForInsert(text, projection);
             taskStore.patch(sessionId, { result:{ text:suggestion, origin:before, originRev, mount:mount.current,
-              preview, projection, attachments:attachmentKey,
+              projection, model, attachments:attachmentKey,
               focus: ['question','debug','build','analysis','writing'].includes(body.focus) ? body.focus : 'general',
               evidence: skipped ? t('state.evidenceSkipped', { count:skipped }) : '',
               unchanged:body.kind === 'unchanged' || !suggestion.trim() || suggestion === projection,
-              reason:typeof body.reason === 'string' ? t('reason.' + body.reason) : '',
-              modeAdvice, skillAdvice }, contextAware:body.mode === 'context', ...(!preview ? {restore:null} : {}) });
+              reason:body.reason && body.reason !== 'rewrite' ? t('reason.' + body.reason) : '',
+              modeAdvice, skillAdvice }, contextAware:body.mode === 'context', restore:null });
           } catch (error) {
             if (taskStore.ensure(sessionId).controller !== controller) return;
             if (controller.signal.aborted) {
@@ -1246,28 +1472,13 @@ window.__ModuleLoader__.load({
       }, [sessionId, emptyDraft, task.restore, task.result, task.controller, task.notice, task.failure, task.announce]);
 
       const result = task.result;
-      const preview = result?.preview && !busy && phase === 'plain' && draft === result.origin
-        && (result.mount !== mount.current || draftRev === result.originRev) && attachmentKey === result.attachments ? result : null;
-      const closePreview = apply => {
-        if (!preview || taskStore.ensure(sessionId).result !== preview || !taskStore.isActive(sessionId)) return;
-        // Re-enter the normal revision-checked consumer. Never fetch twice.
-        taskStore.patch(sessionId, { result:apply && !preview.unchanged ? {...preview, preview:false} : null });
-      };
-      useEffect(() => {
-        const dialog = previewRef.current;
-        if (!preview || !dialog || dialog.open) return;
-        if (typeof dialog.showModal === 'function') dialog.showModal();
-        else dialog.open = true;
-        return () => { if (dialog.open) dialog.close?.(); };
-      }, [preview]);
       useEffect(() => {
         if (!result || taskStore.ensure(sessionId).result !== result || !taskStore.isActive(sessionId) || phase !== 'plain') return;
         let matches = draft === result.origin && (result.mount !== mount.current || draftRev === result.originRev) && attachmentKey === result.attachments;
         try { matches &&= draftForModel(draft, occurrences) === result.projection; } catch { matches = false; }
         const finish = changes => taskStore.patch(sessionId, { result:null, restore:null, ...changes });
         if (!matches) return finish({ announce:t('state.stale') });
-        if (result.preview) return;
-        const advice = { modeAdvice:firstDraft ? result.modeAdvice : null, skillAdvice:result.skillAdvice };
+        const advice = { model:result.model, focus:result.focus, modeAdvice:firstDraft ? result.modeAdvice : null, skillAdvice:result.skillAdvice };
         const notice = [result.reason, result.evidence].filter(Boolean).join(' ');
         if (result.unchanged) return finish({ notice:notice || t('state.unchanged'), announce:null, restore:{ produced:draft, adviceRev:draftRev, ...advice } });
         const receipt = replaceDraft(result.text, draft, draftRev);
@@ -1291,105 +1502,93 @@ window.__ModuleLoader__.load({
       if (typeof inputActions?.insertText !== 'function' && typeof inputActions?.setDraft !== 'function') return null;
 
 
-      const visible = true;
-      if (!visible || phase !== 'plain') return null;
-      // The seat can be mounted by a shell that never ran the plugin effect.
+      if (phase !== 'plain') return null;
       ensureStyles();
 
-      const mode = busy ? 'busy' : canUndo ? 'undo' : failure !== null ? 'error' : 'idle';
-      const baseTitle = busy
-        ? t('label.busy')
-        : canUndo
-          ? t('label.undo')
-          : failure !== null
-            ? t('state.failedWith', { reason: failure })
-            : notice !== null
-              ? notice
-              : t('label.idle');
-      const title = contextAware && !busy ? t('label.contextAware', { base: baseTitle }) : baseTitle;
-      const status = announce !== null ? announce : (!busy && notice && !failure ? notice : title);
-      const showContextMark = willUseContext && !busy && !canUndo;
-
+      const mode = busy ? 'busy' : canUndo ? 'undo' : failure ? 'error' : 'idle';
+      const canRun = !emptyDraft || busy || canUndo;
+      const showContextMark = preferences.contextEnabled && hasHistory && mode === 'idle' && !emptyDraft;
+      const activeRestore = !busy && restore && !restore.pending && restore.produced === draft && restore.adviceRev === draftRev;
+      const advice = activeRestore && firstDraft ? restore.modeAdvice : null;
+      const skills = activeRestore ? restore.skillAdvice : null;
+      const hasSkills = !!(skills?.likely?.length || skills?.possible?.length);
+      const message = failure || (!busy && (activeRestore || !restore) ? notice : null);
+      const routeLabel = failure ? task.failedModel : activeRestore && restore.model;
+      const hasDetails = !busy && !!(advice || hasSkills || message || routeLabel);
+      const hint = mode !== 'idle' ? t('tip.' + mode)
+        : emptyDraft ? t('tip.empty')
+        : [t('tip.idle'), t('prefs.' + preferences.ruleSet), showContextMark && t('tip.history')].filter(Boolean).join(' · ');
+      const updated = canUndo && contextAware ? t('label.contextAware', { base:t('label.undo') }) : t('label.undo');
+      const failureStatus = failure && (failure === t('state.failed') ? failure : t('state.failedWith', { reason:failure }));
+      const status = announce || failureStatus || message
+        || (canUndo ? updated : hint);
+      const heading = failure ? t('state.failed') : canUndo ? t('state.done') : t('state.noRewrite');
 
       return h('div', {
-        className: 'dsh-pp_root dsh-pp-scope',
-        'data-prompt-pilot': '1',
-        'data-prompt-pilot-surface': 'composer',
-        onKeyDown: e => { if(e.key==='Escape') setDismissed(true); },
-        onBlur: e => { if(!e.currentTarget.contains(e.relatedTarget)) setDismissed(true); },
-        'data-context': showContextMark ? 'true' : 'false',
-        'data-notice': failure !== null || notice !== null ? 'true' : 'false',
+        className:'dsh-pp_root dsh-pp-scope',
+        'data-prompt-pilot':'1',
+        'data-prompt-pilot-surface':'composer',
+        'data-context':showContextMark,
+        'data-notice':hasDetails,
+        'data-state':mode,
+        onKeyDown:e => { if (e.key === 'Escape') setDismissed(true); },
+        onBlur:e => { if (!e.currentTarget.contains(e.relatedTarget)) setDismissed(true); },
       },
-      h('button', {
-        type: 'button',
-        className: 'dsh-pp_button',
-        ...tipProps(t('tip.' + mode)),
-        'aria-busy': busy,
-        'data-busy': busy,
-        'data-state': mode,
-        onMouseDown: (event) => event.preventDefault(),
-        onClick: busy ? () => run() : canUndo ? () => undo() : e => run(e?.shiftKey === true),
-        onKeyDown: e => {
-          hideTip();
-          if (!busy && !canUndo && e.shiftKey && e.key === 'Enter') {
-            e.preventDefault();
-            e.stopPropagation();
-            if (!e.repeat) run(true);
-          }
+        h('button', {
+          type:'button', className:'dsh-pp_button', ...tipProps(hint),
+          'aria-disabled':!canRun, 'aria-busy':busy, 'data-busy':busy,
+          'data-state':mode, 'data-context':showContextMark,
+          onMouseDown:event => event.preventDefault(),
+          onClick:() => { hideTip(); if (canRun) onClick(); },
         },
-      },
-      h('span', { className: 'dsh-pp_plane' },
-        busy ? h(Icon, { size:16 }, h('rect',{x:6,y:6,width:12,height:12,rx:2,fill:'currentColor',stroke:'none'})) : canUndo ? h(UndoIcon, { size: 16 }) : failure !== null ? h(RetryIcon, { size: 16 }) : h(PilotIcon, { size: 16 }),
-      ),
-      ),
-      h('span',{ref:tipRef,popover:'manual',className:'dsh-pp-tip',role:'tooltip','aria-hidden':'true'}),
-      preview ? h('dialog', {
-        ref:previewRef, className:'dsh-pp-preview', 'aria-label':t('preview.title'),
-        onCancel:e => { e.preventDefault(); closePreview(false); },
-        onKeyDown:e => e.stopPropagation(),
-      },
-        h('header',null, h(PilotIcon,{size:18}), h('strong',null,t('preview.title')), h('span',null,t('focus.' + preview.focus))),
-        h('div',{className:'dsh-pp-previewBody'},
-          h('div',{className:'dsh-pp-previewSource'},
-            h('small',null,t('preview.original'),' · ',t('preview.chars',{count:Array.from(preview.projection).length})),
-            h('p',null,preview.projection)),
-          preview.unchanged ? h('div',{role:'status'},preview.reason || t('state.unchanged'))
-            : h('div',{className:'dsh-pp-previewTarget'},
-              h('small',null,t('preview.suggestion'),' · ',t('preview.chars',{count:Array.from(preview.text).length})),
-              h('p',null,preview.text)),
-          preview.evidence ? h('small',null,preview.evidence) : null,
-          preview.modeAdvice && firstDraft ? h(ModeStatus,{...preview.modeAdvice,t}) : null,
-        ),
-        h('footer',null,
-          h('button',{type:'button',className:'dsh-pp-btn',onClick:()=>closePreview(false)},t('preview.keep')),
-          !preview.unchanged ? h('button',{type:'button',className:'dsh-pp-btn','data-variant':'primary',onClick:()=>closePreview(true)},t('preview.apply')) : null),
-      ) : null,
-      restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {type:'button',className:'dsh-pp_skillCopy',...tipProps(t('tip.undo')),onClick:()=>{
-        if (taskStore.ensure(sessionId).restore !== restore) return;
-        const done=replaceDraft(restore.text,draft,draftRev,restore.inverse);
-        taskStore.patch(sessionId,done.ok ? {restore:null,notice:null,failure:null} : {failure:t('state.refused')});
-      }},h(UndoIcon,{size:16})) : null,
-
-      (() => {
-        const validRestore = !busy && restore !== null && ((restore.pending === true && restore.pendingDraft === draft) || (restore.pending !== true && restore.produced === draft && restore.adviceRev === draftRev));
-        const advice = firstDraft === true && validRestore ? restore.modeAdvice : null;
-        const skillAdvice = validRestore ? restore.skillAdvice : null;
-        const visibleSkillAdvice = skillAdvice ?? {likely:[],possible:[]};
-        const message = failure !== null ? failure : (notice !== null && !busy ? notice : null);
-        if (!advice && !visibleSkillAdvice.likely.length && !visibleSkillAdvice.possible.length && !failure && !(validRestore && message)) return null;
-        return h('div',{className:'dsh-pp_details'},
-          h('button',{type:'button',className:'dsh-pp_skillCopy',...tipProps(t('prefs.details')),'aria-expanded':!dismissed,onClick:()=>setDismissed(!dismissed)},'…'),
-          !dismissed && h('div', { ref:detailsRef, popover:'manual', className: 'dsh-pp_statusFrame', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : 'status' },
-          h('button',{type:'button',className:'dsh-pp_panelClose','aria-label':t('prefs.dismiss'),title:t('prefs.dismiss'),onClick:()=>setDismissed(true)},'\u00D7'),
-          advice !== null ? h(ModeStatus, { mode: advice.mode, reason: advice.reason, t }) : null,
-          validRestore && (visibleSkillAdvice.likely.length || visibleSkillAdvice.possible.length) ? h(SkillStatus, { skillAdvice:visibleSkillAdvice, t }) : null,
-          message !== null ? h('span', { className: 'dsh-pp_notice', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : undefined, title: message }, message) : null,
-        ));
-      })(),
-      h('span', { className: 'dsh-pp-sr', role: 'status', 'aria-live': 'polite' }, status),
+          h('span', { className:'dsh-pp_plane' },
+            busy ? h(Icon, { size:18 },
+              h('circle', { cx:12, cy:12, r:10, strokeWidth:1.75, strokeDasharray:'41 24', className:'dsh-pp-progress' }),
+              h('rect', { x:7.7, y:7.7, width:8.6, height:8.6, rx:1.5, fill:'currentColor', stroke:'none' }))
+              : canUndo ? h(UndoIcon, { size:16 }) : failure ? h(RetryIcon, { size:16 }) : h(PilotIcon, { size:20 }),
+            canUndo && h('span', { className:'dsh-pp_done', 'aria-hidden':'true' }, glyph('check',19)),
+          )),
+        h('span', { ref:tipRef, popover:'manual', className:'dsh-pp-tip', role:'tooltip', 'aria-hidden':'true' }),
+        restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {
+          type:'button', className:'dsh-pp_skillCopy', ...tipProps(t('tip.undo')),
+          onClick:() => {
+            if (taskStore.ensure(sessionId).restore !== restore) return;
+            const done = replaceDraft(restore.text, draft, draftRev, restore.inverse);
+            taskStore.patch(sessionId, done.ok ? {restore:null,notice:null,failure:null} : {failure:t('state.refused')});
+          },
+        }, h(UndoIcon,{size:16})) : null,
+        hasDetails ? h('div', { className:'dsh-pp_details' },
+          h('button', {
+            type:'button', className:'dsh-pp_more', ...tipProps(t('prefs.details')),
+            'data-tone':failure ? 'error' : 'info', 'aria-expanded':!dismissed,
+            onClick:() => { hideTip(); setDismissed(!dismissed); },
+          }, glyph('chevron',14)),
+          !dismissed && h('div', {
+            ref:detailsRef, popover:'manual', tabIndex:-1, className:'dsh-pp_statusFrame',
+            'data-tone':failure ? 'error' : canUndo ? 'success' : 'info', role:failure ? 'alert' : 'region', 'aria-label':heading,
+          },
+            h('span', { className:'dsh-pp_emblem' }, glyph(failure ? 'warning' : canUndo ? 'check' : 'info',16)),
+            h('div', { className:'dsh-pp_panelHead' },
+              h('strong', null, heading),
+              activeRestore && restore.focus && restore.focus !== 'general' && canUndo
+                ? h('span', { className:'dsh-pp-focus' }, t('focus.' + restore.focus)) : null,
+              h('button', {
+                type:'button', className:'dsh-pp_panelClose', 'aria-label':t('prefs.dismiss'),
+                onClick:event => {
+                  event.currentTarget.closest('.dsh-pp_details')?.querySelector('button')?.focus();
+                  setDismissed(true);
+                },
+              }, glyph('close', 16))),
+            message && message !== heading ? h('span', { className:'dsh-pp_notice' }, message) : null,
+            advice ? h(ModeStatus, { mode:advice.mode, reason:advice.reason, t }) : null,
+            hasSkills ? h(SkillStatus, { skillAdvice:skills, t }) : null,
+            routeLabel && h('div', { className:'dsh-pp_route' },
+              glyph('model',14), h('span',{className:'dsh-pp-sr'},t('prefs.model')), h('bdi',null,routeLabel)),
+          ),
+        ) : null,
+        h('span', { className:'dsh-pp-sr', role:'status', 'aria-live':'polite' }, status),
       );
     }
-
 
     // ======================================================================
     // Keyboard binding (settings row)
@@ -1398,23 +1597,6 @@ window.__ModuleLoader__.load({
     /** The command id this plugin registers with the host shortcuts service. */
     // The host stores user bindings under this public command ID.
     const SHORTCUT_ID = 'prompt-enhance.run';
-
-    /** Which settings row owns which control, for inline save errors. */
-    const CONTROL_ROWS = {
-      'settings.useCustomModel': 'model',
-      'settings.model': 'model',
-      'settings.ruleSet': 'ruleSet',
-      'settings.context': 'context',
-      'settings.images': 'images',
-      'settings.files': 'files',
-      'settings.shortcutEnabled': 'shortcut',
-    };
-
-    /** Composer file policy used only when the settings route cannot be read. */
-    const FALLBACK_FILE_POLICY = {
-      maxFileBytes: 5 * 1024 * 1024,
-      textPreviewChars: 6000,
-    };
 
     /** Whether a value behaves like the host shortcuts service. */
     const usableShortcuts = (candidate) => {
@@ -1574,7 +1756,8 @@ window.__ModuleLoader__.load({
     }
 
     function SettingsSection({ t, getRemote, getShortcuts }) {
-      const tr = key => key.startsWith('context.') ? t(key) : key === 'composer.images' ? t('context.composerImages') : key === 'composer.files' ? t('context.composerFiles') : t('prefs.' + key);
+      const tr = key => t('prefs.' + key);
+      const controlId = react.useId?.() ?? 'prompt-pilot';
       const [data,setData] = useState(null), [issue,setIssue] = useState(null), [attempt,reload] = useState(0);
       const [notice,report] = useState(''), [models,setModels] = useState(null), [recording,record] = useState(false);
       const [bindingError,setBindingError] = useState(''), [confirming,setConfirming] = useState(false);
@@ -1617,14 +1800,14 @@ window.__ModuleLoader__.load({
             for(const key of Object.keys(requested))if(optimistic.current[key]?.id===id)delete optimistic.current[key];
             const pending=Object.fromEntries(Object.entries(optimistic.current).map(([key,item])=>[key,item.value]));
             setData(prev=>({...prev,values:{...prev.values,...result.values,...pending}}));
-            taskStore.setShortcutAllowed((pending.shortcutEnabled??confirmed.current.shortcutEnabled)===true);
+            taskStore.savedPreferences(confirmed.current);
           } catch(err) {
             if(!signal.aborted){
               const failedPatch=Object.fromEntries(Object.keys(requested).filter(key=>optimistic.current[key]?.id===id).map(key=>[key,requested[key]]));
               for(const key of Object.keys(failedPatch))delete optimistic.current[key];
               const pending=Object.fromEntries(Object.entries(optimistic.current).map(([key,item])=>[key,item.value]));
               setData(prev=>prev?({...prev,values:{...prev.values,...confirmed.current,...pending}}):prev);
-              taskStore.setShortcutAllowed((pending.shortcutEnabled??confirmed.current?.shortcutEnabled)===true);
+              taskStore.savedPreferences(confirmed.current ?? {});
               if(Object.keys(failedPatch).length){lastWriteFailed.current=true;setIssue({message:err.message,patch:failedPatch});}
             }
           }
@@ -1635,90 +1818,203 @@ window.__ModuleLoader__.load({
         saveQueue.current=queued;
         return queued;
       }
-      const values=data?.values ? {contextEnabled:data.values.referenceContext??true,composerImages:data.values.referenceImages??false,composerFiles:data.values.referenceFiles??false,contextImages:false,contextFileContents:false,referenceContext:true,referenceImages:false,referenceFiles:false,shortcutEnabled:false,...data.values} : null;
-      // The settings page can be mounted on its own; make sure the stylesheet
-      // exists before any of this markup paints.
+      const values = data?.values ? {
+        contextEnabled:data.values.referenceContext ?? true,
+        composerImages:data.values.referenceImages ?? false,
+        composerFiles:data.values.referenceFiles ?? false,
+        ...data.values,
+        ruleSet:validStyle(data.values.ruleSet),
+      } : null;
       ensureStyles();
-      const link=(href,key,className='dsh-pp-feedbackLink')=>h('a',{href,target:'_blank',rel:'noopener noreferrer',className},tr(key));
-      const button=(label,action,props={})=>h('button',{type:'button',className:'dsh-pp-btn',onClick:action,...props},label);
-      // A switch is a real checkbox: native keyboard and form semantics, restyled
-      // through its sibling track. It stays the first child of its label so the
-      // settings contract (label > checkbox) keeps holding.
-      const toggle=(key,title,hint)=>h('label',{className:'dsh-pp-toggle',key},
-        h('input',{type:'checkbox',className:'dsh-pp-switchInput',checked:!!values[key],onChange:e=>save({[key]:e.target.checked})}),
-        h('span',{className:'dsh-pp-switchTrack','aria-hidden':'true'}),
-        h('span',{className:'dsh-pp-toggleCopy'},h('span',{className:'dsh-pp-toggleTitle'},tr(title)),hint&&h('span',{className:'dsh-pp-hint'},tr(hint))));
-      const row=(...children)=>h('div',{className:'dsh-pp-row'},...children);
-      const countControl=(labelKey,value,patchKey,commit)=>h('div',{className:'dsh-pp-count'},
-        h('span',null,tr(labelKey)),
-        h('input',{type:'number',className:'dsh-pp-countInput',inputMode:'numeric',min:0,step:1,value:Object.hasOwn(countDrafts,patchKey)?countDrafts[patchKey]:value,'aria-label':tr(labelKey),onChange:e=>{
-          const raw=e.target.value;
-          if(raw===''||!/^\d+$/u.test(raw)){setCountDrafts(prev=>({...prev,[patchKey]:raw}));return;}
-          const n=Number(raw);
-          if(Number.isSafeInteger(n)&&n>=0){setCountDrafts(prev=>{const next={...prev};delete next[patchKey];return next;});commit(n);}
-          else setCountDrafts(prev=>({...prev,[patchKey]:raw}));
-        },onBlur:()=>setCountDrafts(prev=>{if(!Object.hasOwn(prev,patchKey))return prev;const next={...prev};delete next[patchKey];return next;})}));
-      // One source per row: switch and copy on the left, its limit in the right
-      // rail, so a count never drifts onto a second line.
-      const source=(key,title,hint,countKey,countValue,patchKey)=>row(
-        toggle(key,title,hint),
-        values[key] ? h('div',{className:'dsh-pp-rail'},countControl(countKey,countValue,patchKey,n=>save({[patchKey]:n}))) : null);
-      const fieldset=(legendKey,...children)=>h('fieldset',{className:'dsh-pp-fieldset'},h('legend',{className:'dsh-pp-sr'},tr(legendKey)),...children);
-      const selectRow=(labelKey,hint,value,onChange,choices,disabled=false)=>row(
-        h('div',{className:'dsh-pp-rowLabel'},h('span',{className:'dsh-pp-toggleTitle'},tr(labelKey)),hint&&h('span',{className:'dsh-pp-hint'},hint)),
-        h('div',{className:'dsh-pp-rail'},h('span',{className:'dsh-pp-selectWrap'},h('select',{className:'dsh-pp-select','aria-label':tr(labelKey),value,onChange:e=>onChange(e.target.value),disabled},choices))));
-      const modelChoices=[h('option',{key:'session',value:''},tr('follow'))];
-      for(const provider of models||[])modelChoices.push(h('optgroup',{key:provider.id,label:provider.name||provider.id},(provider.models||[]).map(m=>h('option',{key:m.id,value:JSON.stringify([provider.id,m.id])},m.name||m.id))));
-      const confirmReset=()=>{setConfirming(false);shortcut.reset().then(setBindingError);};
-      return h('section',{className:'dsh-pp-settings dsh-pp-scope','data-prompt-pilot-surface':'settings'},
-        h('h2',{className:'dsh-pp-sr'},tr('title')),
-        h('header',{className:'dsh-pp-settingsHead'},
-          h('span',{className:'dsh-pp-brandIcon','aria-hidden':'true'},h(PilotIcon,{size:15})),
-          h('p',{className:'dsh-pp-settingsIntro'},tr('intro')),
-          h('span',{className:'dsh-pp-meta'},
-            link(projectHome+'/issues','feedback'),
-            link(projectHome,'project','dsh-pp-projectLink'),
-            data?.about?.version ? h('span',{className:'dsh-pp-version'},'v'+data.about.version) : null)),
-        issue&&h('div',{className:'dsh-pp-alert',role:'alert'},
-          h('p',{className:'dsh-pp-alertText'},tr(issue.patch?'failure':'loadError')+' '+issue.message),
-          button(tr('retry'),()=>issue.patch?save(issue.patch):reload(v=>v+1))),
-        h('div',{className:'dsh-pp-statusLine',role:'status','aria-live':'polite','data-state':notice||'idle'},notice?tr(notice):(!values&&!issue?tr('loading'):'')),
-        !values&&!issue ? h('div',{className:'dsh-pp-skeleton','aria-hidden':'true'},[0,1,2,3].map(i=>h('div',{key:i,className:'dsh-pp-skeletonRow'}))) : null,
-        values&&h('div',{className:'dsh-pp-group'},
-          h('h3',{className:'dsh-pp-groupTitle'},tr('group.rewrite')),
-          fieldset('strategy',selectRow('strategy',tr(values.ruleSet+'Hint'),values.ruleSet,id=>save({ruleSet:id}),['legacy','intent-first','workbuddy'].map(k=>h('option',{key:k,value:k},tr(k))))),
-          fieldset('model',selectRow('model',models===false?tr('catalog'):null,values.useCustomModel&&values.enhanceModel?JSON.stringify([values.enhanceProvider,values.enhanceModel]):'',raw=>{const [enhanceProvider,enhanceModel]=raw?JSON.parse(raw):['',''];save({useCustomModel:!!raw,enhanceProvider,enhanceModel})},modelChoices,!models),models===false&&row(h('div',{className:'dsh-pp-rail'},button(tr('retry'),()=>reload(v=>v+1)))))),
-        values&&h('div',{className:'dsh-pp-group'},
-          h('h3',{className:'dsh-pp-groupTitle'},tr('group.sources')),
-          fieldset('context.group',
-            row(toggle('contextEnabled','context.enabled','contextHint')),
-            values.contextEnabled&&h('div',{className:'dsh-pp-sub'},
-              source('contextImages','context.images','context.imagesHint','context.imageCount',values.contextImageCount??2,'contextImageCount'),
-              source('contextFileContents','context.files','context.filesHint','context.fileCount',values.contextFileCount??2,'contextFileCount'))),
-          fieldset('composer.images',source('composerImages','context.includeImages','imagesHint','context.imageCount',values.composerImageCount??2,'composerImageCount')),
-          fieldset('composer.files',source('composerFiles','context.includeFileContents','filesHint','context.fileCount',values.composerFileCount??2,'composerFileCount'))),
-        values&&h('div',{className:'dsh-pp-group'},
-          h('h3',{className:'dsh-pp-groupTitle'},tr('group.controls')),
+      const link = (href, key) => h('a', { href, target:'_blank', rel:'noopener noreferrer', className:'dsh-pp-link' },
+        tr(key), glyph('external', 13));
+      const button = (label, action, props = {}) => h('button', {
+        type:'button', className:'dsh-pp-btn', onClick:action, ...props,
+      }, label);
+      const fieldset = (key, ...children) => h('fieldset', { className:'dsh-pp-fieldset' },
+        h('legend', { className:'dsh-pp-sr' }, tr(key)), ...children);
+      const idFor = key => controlId + '-' + key;
+      const toggle = key => h('label', { className:'dsh-pp-toggle', key },
+        h('input', {
+          id:idFor(key), type:'checkbox', className:'dsh-pp-switchInput',
+          'aria-label':tr(key), checked:!!values[key],
+          onChange:e => {
+            const checked = e.target.checked;
+            if (key === 'shortcutEnabled' && !checked) {
+              record(false); setConfirming(false); setBindingError('');
+            }
+            return save({[key]:checked});
+          },
+        }),
+        h('span', { className:'dsh-pp-switchTrack', 'aria-hidden':'true' }));
+      const countControl = (key, image) => {
+        const current = Object.hasOwn(countDrafts,key) ? countDrafts[key] : values[key] ?? 2;
+        const clear = () => setCountDrafts(prev => {
+          if (!Object.hasOwn(prev,key)) return prev;
+          const next = {...prev};
+          delete next[key];
+          return next;
+        });
+        const unit = t('language') === 'zh' ? tr(image ? 'imagesUnit' : 'filesUnit') : '';
+        return h('label', { className:'dsh-pp-count', title:tr(key) },
+          h('input', {
+            type:'number', className:'dsh-pp-countInput', inputMode:'numeric', min:0, step:1,
+            'aria-label':tr(key), value:current, style:{'--pp-digits':Math.min(8, Math.max(3, String(current).length))},
+            onChange:e => {
+              const raw = e.target.value, n = Number(raw);
+              if (!/^\d+$/u.test(raw) || !Number.isSafeInteger(n)) {
+                setCountDrafts(prev => ({...prev,[key]:raw}));
+                return;
+              }
+              clear();
+              return save({[key]:n});
+            },
+            onBlur:clear,
+          }), unit && h('span', { 'aria-hidden':'true' }, unit));
+      };
+      const source = (key, countKey, image) => h('div', { className:'dsh-pp-source' },
+        h('label', { className:'dsh-pp-sourceLabel', htmlFor:idFor(key) },
+          glyph(image ? 'image' : 'file', 15), tr(image ? 'picture' : 'document')),
+        values[key] && countControl(countKey,image),
+        toggle(key));
+
+      const renderStyle = key => h('label', { key, className:'dsh-pp-style' },
+        h('input', {
+          type:'radio', className:'dsh-pp-sr', name:idFor('style'), value:key,
+          'aria-label':tr(key), 'aria-describedby':idFor('hint-' + key), checked:values.ruleSet === key,
+          onChange:e => e.target.checked && values.ruleSet !== key && save({ruleSet:key}),
+        }),
+        h('span', { className:'dsh-pp-choice' }, glyph(key,16), tr(key)));
+      const pinned = values?.useCustomModel && values.enhanceModel
+        ? JSON.stringify([values.enhanceProvider,values.enhanceModel]) : '';
+      const provider = pinned && (models || []).find(group => group.id === values.enhanceProvider);
+      const listed = provider && provider.models?.some(model => model.id === values.enhanceModel);
+      const modelChoices = [h('option', { key:'session', value:'' }, tr('follow'))];
+      if (pinned && !listed) {
+        modelChoices.push(h('option', { key:'current', value:pinned },
+          [values.enhanceProvider,values.enhanceModel].filter(Boolean).join(' / ')));
+      }
+      const duplicates = new Map();
+      for (const group of models || []) {
+        for (const model of group.models || []) {
+          for (const key of new Set([model.id,model.name || model.id])) {
+            duplicates.set(key,(duplicates.get(key) || 0) + 1);
+          }
+        }
+      }
+      const modelLabel = (group,model) => {
+        const label = model.name || model.id;
+        return duplicates.get(model.id) > 1 || duplicates.get(label) > 1 ? group.id + ' / ' + label : label;
+      };
+      for (const group of models || []) {
+        modelChoices.push(h('optgroup', { key:group.id, label:group.name || group.id },
+          (group.models || []).map(model => h('option', {
+            key:model.id, value:JSON.stringify([group.id,model.id]),
+          }, modelLabel(group,model)))));
+      }
+      const modelHint = models === false ? tr('catalog')
+        : pinned && models && !listed ? tr('missing') : tr(pinned ? 'fixed' : 'followHint');
+      const changeModel = e => {
+        const raw = e.target.value;
+        const [enhanceProvider,enhanceModel] = raw ? JSON.parse(raw) : ['',''];
+        return save({useCustomModel:!!raw,enhanceProvider,enhanceModel});
+      };
+      const confirmReset = () => { setConfirming(false); shortcut.reset().then(setBindingError); };
+      const onBindingKey = e => {
+        if (!recording) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.code === 'Escape') { record(false); return; }
+        if (BARE_MODIFIERS.test(e.code)) return;
+        record(false);
+        shortcut.assign(comboFromEvent(e)).then(setBindingError);
+      };
+      const renderNotes = entry => {
+        const items = t('language') === 'en' && entry.itemsEn?.length ? entry.itemsEn : entry.items;
+        return h('details', { key:entry.version, className:'dsh-pp-note' },
+          h('summary', { className:'dsh-pp-noteHead' },
+            'v' + entry.version,
+            entry.version === data.about?.version && h('span', { className:'dsh-pp-default' }, tr('latest')),
+            glyph('chevron',14)),
+          h('ul', { className:'dsh-pp-noteItems' }, items.map((s,j) => h('li', { key:j }, s))));
+      };
+
+      return h('section', { className:'dsh-pp-settings dsh-pp-scope', 'data-prompt-pilot-surface':'settings', lang:t('language') },
+        h('header', { className:'dsh-pp-settingsHead' },
+          h('h2', { className:'dsh-pp-heading' }, tr('title')),
+          !issue && h('span', { className:'dsh-pp-statusLine', role:'status', 'aria-live':'polite', 'data-state':notice || 'idle' },
+            values && (notice === 'saving' ? h('span',{className:'dsh-pp-progress'}) : glyph(notice === 'saved' ? 'check' : 'save',15)),
+            tr(notice || (values ? 'automatic' : 'loading')))),
+        issue && h('div', { className:'dsh-pp-alert', role:'alert' },
+          h('p', null, tr(issue.patch ? 'failure' : 'loadError') + ' ' + issue.message),
+          button(tr('retry'), () => issue.patch ? save(issue.patch) : reload(v=>v+1))),
+        !values && !issue && h('div', { className:'dsh-pp-skeleton', 'aria-hidden':'true' },
+          [0,1].map(i=>h('div',{key:i,className:'dsh-pp-skeletonRow'}))),
+        values && fieldset('title',
+          h('div', { className:'dsh-pp-choices' }, STYLES.map(renderStyle)),
+          STYLES.map(key => h('span', {
+            key, className:'dsh-pp-choiceHint', id:idFor('hint-' + key), hidden:values.ruleSet !== key,
+          }, tr(key + 'Hint')))),
+        values && fieldset('model',
+          h('div', { className:'dsh-pp-model' },
+            h('label', { htmlFor:idFor('model'), className:'dsh-pp-label' },
+              glyph('model',18), h('span', null, h('strong', null, tr('model')),
+                h('span', { className:'dsh-pp-hint' }, modelHint))),
+            h('div', { className:'dsh-pp-rail' },
+              h('span', { className:'dsh-pp-selectWrap' },
+                h('select', {
+                  id:idFor('model'), className:'dsh-pp-select', 'aria-label':tr('model'), value:pinned,
+                  disabled:!models && !pinned, onChange:changeModel,
+                  title:pinned ? [values.enhanceProvider,values.enhanceModel].filter(Boolean).join(' / ') : tr('follow'),
+                }, modelChoices),
+                glyph('chevron',16)),
+              models === false && button(tr('retry'),()=>reload(v=>v+1))))),
+        values && h('section', { className:'dsh-pp-group' },
+          h('h3', { className:'dsh-pp-heading' }, tr('group.sources')),
+          h('div', { className:'dsh-pp-sources' },
+            h('div', { className:'dsh-pp-column' },
+              h('div', { className:'dsh-pp-sourceHead' },
+                h('div', { className:'dsh-pp-label' }, glyph('draft',17),
+                  h('span', null, h('strong', null, tr('draft')), h('span',{className:'dsh-pp-hint'},tr('draftHint'))))),
+              fieldset('composerImages',source('composerImages','composerImageCount',true)),
+              fieldset('composerFiles',source('composerFiles','composerFileCount',false))),
+            h('div', { className:'dsh-pp-column' },
+              fieldset('history',
+                h('div', { className:'dsh-pp-sourceHead' },
+                  h('label', { className:'dsh-pp-label', htmlFor:idFor('contextEnabled') }, glyph('chat',17),
+                    h('span', null, h('strong', null, tr('history')),
+                      h('span',{className:'dsh-pp-hint'},tr(values.contextEnabled ? 'historyHint' : 'historyOff')))),
+                  toggle('contextEnabled')),
+                values.contextEnabled ? h('div', { className:'dsh-pp-history' },
+                  source('contextImages','contextImageCount',true),
+                  source('contextFileContents','contextFileCount',false))
+                  : h('p', { className:'dsh-pp-off' }, tr('historyDisabled'))))),
+          h('p', { className:'dsh-pp-sourceNote' }, glyph('info',14), tr('sourceNote'))),
+        values && h('section', { className:'dsh-pp-keyboard' },
           fieldset('shortcut',
-            row(toggle('shortcutEnabled','enabled')),
-            row(h('div',{className:'dsh-pp-rowLabel'},h('span',{className:'dsh-pp-toggleTitle'},tr('binding'))),
-              h('div',{className:'dsh-pp-rail'},
-                button(recording?tr('escape'):shortcut.keys||tr('record'),()=>{record(!recording);setBindingError('');setConfirming(false);},{className:'dsh-pp-btn dsh-pp-binding','data-recording':recording?'true':'false',disabled:!values.shortcutEnabled,onKeyDown:e=>{if(!recording)return;e.preventDefault();e.stopPropagation();if(e.code==='Escape'){record(false);return;}if(BARE_MODIFIERS.test(e.code))return;record(false);shortcut.assign(comboFromEvent(e)).then(setBindingError);}}),
-                button(tr('reset'),()=>setConfirming(true),{disabled:!values.shortcutEnabled||shortcut.isDefault}))),
-            confirming&&h('div',{className:'dsh-pp-confirm',role:'alertdialog','aria-label':tr('confirmReset'),onKeyDown:e=>{if(e.key==='Escape'){e.stopPropagation();setConfirming(false);}}},
-              h('p',{className:'dsh-pp-confirmText'},tr('confirmReset')),
-              h('div',{className:'dsh-pp-confirmActions'},
-                button(tr('confirmNo'),()=>setConfirming(false)),
-                button(tr('confirmYes'),confirmReset,{'data-variant':'primary'}))),
-            bindingError&&h('p',{className:'dsh-pp-fieldError',role:'alert'},bindingError))),
-        !!data?.changelog?.length&&h('section',{className:'dsh-pp-notes'},
-          h('h3',{className:'dsh-pp-groupTitle'},tr('notes')),
-          data.changelog.map((v,i)=>h('details',{className:'dsh-pp-note',key:v.version,open:i===0},
-            h('summary',{className:'dsh-pp-noteHead'},
-              h('span',{className:'dsh-pp-noteVersion'},'v'+v.version),
-              i===0?h('span',{className:'dsh-pp-noteTag'},tr('latest')):null,
-              h('span',{className:'dsh-pp-noteChevron','aria-hidden':'true'})),
-            h('ul',{className:'dsh-pp-noteItems'},v.items.map((s,j)=>h('li',{key:j},s)))))));
+            h('div', { className:'dsh-pp-row' },
+              h('label', { className:'dsh-pp-label', htmlFor:idFor('shortcutEnabled') }, glyph('keyboard',18),
+                h('span', null, h('strong', null, tr('shortcut')), h('span',{className:'dsh-pp-hint'},tr('shortcutHint')))),
+              values.shortcutEnabled && h('div', { className:'dsh-pp-bindings' },
+                button(recording ? tr('escape') : shortcut.keys || tr('record'),
+                  () => { record(!recording); setBindingError(''); setConfirming(false); },
+                  { className:'dsh-pp-btn dsh-pp-binding', 'data-recording':recording, onKeyDown:onBindingKey }),
+                button(tr('reset'), () => {record(false); setConfirming(true);}, { disabled:shortcut.isDefault })),
+              toggle('shortcutEnabled')),
+            values.shortcutEnabled && confirming && h('div', {
+              className:'dsh-pp-confirm', role:'alertdialog','aria-label':tr('confirmReset'),
+              onKeyDown:e => { if (e.key === 'Escape') { e.stopPropagation(); setConfirming(false); } },
+            },
+              h('p', null, tr('confirmReset')),
+              button(tr('confirmNo'), () => setConfirming(false)),
+              button(tr('confirmYes'), confirmReset, {'data-variant':'primary'})),
+            bindingError && h('p', { className:'dsh-pp-fieldError', role:'alert' }, bindingError))),
+        h('footer', { className:'dsh-pp-meta' },
+          data?.about?.version && h('span', { className:'dsh-pp-version' }, 'v' + data.about.version),
+          link(projectHome, 'project'), link(projectHome + '/issues', 'feedback')),
+        !!data?.changelog?.length && h('details', { className:'dsh-pp-notes' },
+          h('summary', { className:'dsh-pp-noteHead' }, glyph('history',15), tr('notes'), glyph('chevron',15)),
+          data.changelog.map(renderNotes)));
     }
 
     // ======================================================================
@@ -1757,7 +2053,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(installStyles, 'dsh-prompt-pilot: styles');
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH_DICT, en: EN_DICT }), 'dsh-prompt-pilot: dictionaries');
-        try { sessionService = ctx.get('sessions'); } catch { sessionService = undefined; }
+        modelSelectionFor = id => readModelSelection(ctx, id);
         conversationResolver = () => resolveConversation(ctx);
 
         // The composer seat. conversation.input.right is a list slot sorted by

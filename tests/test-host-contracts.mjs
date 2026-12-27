@@ -18,15 +18,15 @@ test('pin, session next, last-used and default routes are lazy alternatives', ()
   const scope = { get: key => services[key] };
   const pin = { enhanceProvider: 'p', enhanceModel: 'four', useCustomModel: true };
   assert.deepEqual(resolveRoute({ get: assert.fail }, 's', pin), { provider: 'p', model: 'four' });
-  assert.equal(resolveRoute(scope, 's', { ...pin, useCustomModel: false }), next);
+  assert.deepEqual(resolveRoute(scope, 's', { ...pin, useCustomModel: false }), {provider:'n',model:'one'});
   selection = { next: { provider: 'partial' }, lastUsed };
-  assert.equal(resolveRoute(scope, 's', {}), lastUsed);
+  assert.deepEqual(resolveRoute(scope, 's', {}), lastUsed);
   selection.lastUsed = { provider: 'old', model: ' ' };
-  assert.equal(resolveRoute(scope, 's', {}), fallback);
+  assert.deepEqual(resolveRoute(scope, 's', {}), fallback);
   selection = { lastUsed };
-  assert.equal(resolveRoute(scope, 's', { ...pin, enhanceModel: '' }), lastUsed);
+  assert.deepEqual(resolveRoute(scope, 's', { ...pin, enhanceModel: '' }), lastUsed);
   services.sessionProjections.snapshot = () => { throw Error('offline'); };
-  assert.equal(resolveRoute(scope, 's', {}), fallback);
+  assert.deepEqual(resolveRoute(scope, 's', {}), fallback);
 });
 
 function fixture(stream, signal, provider = 'local') {
@@ -131,17 +131,18 @@ function offline({messages=[], answers=[], settings={}, models={}, presets, atta
   return {scope,calls,post};
 }
 
-test('one-off preview leaves saved style and context disabled, never calls the model twice for an inquiry',async()=>{
+test('default WorkBuddy keeps a question intact and old client flags cannot override a saved style',async()=>{
   const messages=[{role:'user',source:{kind:'user'},content:'PRIVATE_HISTORY'}];
   const query='为什么插件在升级后无法加载，如何检查兼容性？';
-  const f=offline({messages,settings:{ruleSet:'legacy',contextEnabled:false},
+  const f=offline({messages,settings:{contextEnabled:false},
     answers:['MODE_ADVICE chat | 只需要解释。 \nENHANCED\n'+query,'UNCHANGED']});
-  const a=await f.post('为什么升级后插件不见了？',{preview:true,wantModeAdvice:true});
+  const a=await f.post('为什么升级后插件不见了？',{wantModeAdvice:true});
   assert.equal(f.calls.length,1);assert.equal(a.text,query);assert.equal(a.focus,'question');
   assert.equal(a.modeAdvice.mode,'chat');assert.equal(a.ruleSet,'workbuddy');
   assert.match(f.calls[0].system,/Keep this an inquiry/);
   assert.doesNotMatch(JSON.stringify(f.calls[0]),/PRIVATE_HISTORY/);
-  const b=await f.post('如何检查版本？',{ruleSet:'workbuddy'});
+  f.scope.fiber={entry:{options:{config:{ruleSet:'legacy'}}}};
+  const b=await f.post('如何检查版本？',{preview:true,ruleSet:'workbuddy'});
   assert.equal(b.ruleSet,'legacy');assert.equal(b.kind,'unchanged');assert.equal(f.calls.length,2);
 });
 
@@ -240,3 +241,83 @@ test('0.4 single-host skill suggestions honor the active workspace machine',asyn
   assert.deepEqual(result.skillAdvice,{likely:['local-doc'],possible:[]});
 });
 
+
+test('a real-time session and a pinned route send identical adapter options, including after a model change',async()=>{
+  const picked={provider:'local',model:'same'};
+  let pending={...picked,reasoningEffort:'high',extra:'NEVER_FORWARD'};
+  const config={useCustomModel:false,contextEnabled:false};
+  const session={id:'draft'};
+  const services={
+    sessions:{get:id=>id==='draft'?session:undefined},
+    sessionProjections:{getProjections:()=>({values:{modelSelection:{next:pending}}})},
+    agentDefaultModel:{currentSelection:()=>({provider:'backup',model:'same',reasoningEffort:'high'})},
+  };
+  const calls=[];
+  const scope={fiber:{entry:{options:{config}}},get:k=>services[k],llm:{
+    listProviders:()=>[{id:'local'},{id:'backup'}],resolveModelInfo:async()=>({}),
+    prepareCall:async options=>({config:options,async *stream({signal,...request}){
+      calls.push(request);
+      yield {type:'text-delta',text:'ENHANCED\n请整理这份检查清单。'};
+      yield {type:'finish',reason:{kind:'stop'}};
+    }}),
+  }};
+  const post=async modelSelection=>{
+    const request=new Request('http://localhost/api/prompt-pilot',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({sessionId:'draft',draft:'帮我整理清单',modelSelection})});
+    return (await handle(scope,resolveConfig({}),request,null,new Map())).json();
+  };
+  assert.equal((await post(picked)).model,'local / same');
+  Object.assign(config,{useCustomModel:true,enhanceProvider:'local',enhanceModel:'same'});
+  pending={provider:'backup',model:'same',reasoningEffort:'high'};
+  assert.equal((await post({selecting:true})).model,'local / same');
+  assert.deepEqual(calls[0],calls[1]);
+  assert.deepEqual(Object.keys(calls[0]).sort(),['maxTokens','messages','model','provider','system']);
+  config.useCustomModel=false;
+  assert.equal((await post(picked)).code,'MODEL_CHANGED');
+  assert.equal((await post({selecting:true})).code,'MODEL_SWITCHING');
+  assert.equal((await post({provider:'local',model:'\ninvalid'})).code,'BAD_REQUEST');
+  assert.equal(calls.length,2,'a pending or conflicting selection must not dispatch');
+  assert.equal((await post(pending)).model,'backup / same');
+  assert.equal(calls.length,3);assert.equal(calls.at(-1).provider,'backup');
+  assert.equal(calls.at(-1).reasoningEffort,undefined);
+});
+
+test('detached sessions use the picker and old hosts can recover the last request or agent model',()=>{
+  const a={provider:'first',model:'shared'};
+  const b={provider:'second',model:'shared'};
+  const session={id:'s',requestHeader:()=>({config:{...a,reasoningEffort:'high'}})};
+  const services={
+    sessionProjections:{getProjections:()=>{throw Error('not mounted')}},
+    agentDefaultModel:{currentSelection:()=>({...b,reasoningEffort:'medium'})},
+  };
+  const scope={get:k=>services[k]};
+  assert.deepEqual(resolveRoute(scope,'s',{},a),a);
+  assert.deepEqual(resolveRoute(scope,undefined,{},a),b);
+  assert.deepEqual(resolveRoute(scope,'s',{}),b);
+  services.sessions={get:()=>session};
+  assert.deepEqual(resolveRoute(scope,'s',{}),a);
+  services.agents={get:()=>({session,model:{current:()=>({...b,reasoningEffort:'low'})}})};
+  assert.deepEqual(resolveRoute(scope,'s',{}),b);
+  services.agents={get:()=>({session:{id:'other'},model:{current:()=>b}})};
+  assert.deepEqual(resolveRoute(scope,'s',{}),a);
+  assert.throws(()=>resolveRoute(scope,'s',{},{provider:'first',model:'x'.repeat(1025)}),e=>e.code==='BAD_REQUEST');
+});
+
+test('adapter failure and interruption identify the route without a cross-provider retry or private detail',async()=>{
+  for(const [code,pattern] of [['NETWORK',/网络/],['TIMEOUT',/超时/],['TRANSPORT',/中断/]]){
+    for(const throws of [false,true]){
+      const {scope}=offline();
+      let calls=0;
+      scope.llm.prepareCall=async()=>({config:{},async *stream(){
+        calls++;
+        if(throws)throw Object.assign(new Error('PRIVATE_DIAGNOSTIC'),{code});
+        yield {type:'finish',reason:{kind:'error',failure:{code,message:'PRIVATE_DIAGNOSTIC'}}};
+      }});
+      const request=new Request('http://localhost/api/prompt-pilot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({draft:'整理材料'})});
+      const b=await (await handle(scope,resolveConfig({}),request,null,new Map())).json();
+      assert.equal(b.ok,false);assert.equal(b.code,code);assert.equal(b.model,'offline / example');
+      assert.match(b.message,pattern);assert.doesNotMatch(JSON.stringify(b),/PRIVATE_DIAGNOSTIC/);
+      assert.equal(calls,1);
+    }
+  }
+});

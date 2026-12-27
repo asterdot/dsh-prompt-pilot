@@ -92,25 +92,27 @@ test('attachment count inputs have no fixed ceilings',async()=>{
  const enabled={...defaults,contextImages:true,contextFileContents:true,composerImages:true,composerFiles:true};const p=panel([ok(enabled)]);p.render();await settle();const view=p.render();
  const counts=p.nodes(view).filter(n=>n.type==='input'&&n.props.type==='number');
   assert.ok(counts.every(n=>!Object.hasOwn(n.props,'max')));
-  assert.ok(p.nodes(view).some(n=>n.children.includes('Choose any image count; 0 sends no historical images.')));
-  assert.ok(p.nodes(view).some(n=>n.children.includes('0 reads no content; names are still included when off and conversation context is on.')));
- assert.ok(p.nodes(view).some(n=>n.children.some(text=>typeof text==='string'&&text.includes('Other formats, off or zero use names only.'))));
+  assert.deepEqual(counts.map(n=>n.props['aria-label']),[
+    'Draft image limit','Draft file limit','History image limit','History file limit',
+  ]);
+  assert.ok(p.nodes(view).some(n=>n.children.includes('A limit of 0 skips content. Disabled or unsupported files contribute names only.')));
+  assert.ok(p.nodes(view).every(n=>n.children.every(c=>typeof c!=='string'||!c.startsWith('prefs.'))));
 });
 
 test('count fields allow blank editing and save multi-digit image and file counts',async()=>{
  const enabled={...defaults,composerImages:true,composerFiles:true,composerImageCount:2,composerFileCount:2};
  const p=panel([ok(enabled),ok({...enabled,composerImageCount:30}),ok({...enabled,composerImageCount:30,composerFileCount:123})]);p.render();await settle();let view=p.render();
  const count=(tree,label)=>p.nodes(tree).find(n=>n.type==='input'&&n.props.type==='number'&&n.props['aria-label']===label);
- let image=count(view,'Image limit'),file=count(view,'File limit');
+ let image=count(view,'Draft image limit'),file=count(view,'Draft file limit');
  assert.equal(image.props.max,undefined);assert.equal(file.props.max,undefined);
- image.props.onChange({target:{value:''}});view=p.render();image=count(view,'Image limit');
+ image.props.onChange({target:{value:''}});view=p.render();image=count(view,'Draft image limit');
  assert.equal(image.props.value,'');assert.equal(p.calls.length,1);
  image.props.onChange({target:{value:'30'}});await settle();view=p.render();
- assert.equal(JSON.parse(p.calls[1].body).composerImageCount,30);assert.equal(count(view,'Image limit').props.value,30);
- file=count(view,'File limit');file.props.onChange({target:{value:''}});view=p.render();file=count(view,'File limit');
- assert.equal(file.props.value,'');file.props.onChange({target:{value:'123'}});await settle();view=p.render();file=count(view,'File limit');
+ assert.equal(JSON.parse(p.calls[1].body).composerImageCount,30);assert.equal(count(view,'Draft image limit').props.value,30);
+ file=count(view,'Draft file limit');file.props.onChange({target:{value:''}});view=p.render();file=count(view,'Draft file limit');
+ assert.equal(file.props.value,'');file.props.onChange({target:{value:'123'}});await settle();view=p.render();file=count(view,'Draft file limit');
  assert.equal(file.props.value,123);assert.equal(p.calls.length,3);assert.equal(JSON.parse(p.calls[2].body).composerFileCount,123);
- file.props.onChange({target:{value:''}});view=p.render();count(view,'File limit').props.onBlur();view=p.render();assert.equal(count(view,'File limit').props.value,123);
+ file.props.onChange({target:{value:''}});view=p.render();count(view,'Draft file limit').props.onBlur();view=p.render();assert.equal(count(view,'Draft file limit').props.value,123);
 });
 
 test('settings page accepts partial values without requiring newer optional keys',async()=>{
@@ -132,7 +134,7 @@ test('composer file-content preference prefers the new key while retaining names
 
 test('model choice atomically selects fixed route or follows session',async()=>{
  const p=panel([ok({...defaults,useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'}),ok({...defaults,useCustomModel:false}),ok({...defaults,useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'})],[{id:'p',models:[{id:'m'}]}]);p.render();await settle();let view=p.render();
- const picker=v=>p.nodes(v).filter(n=>n.type==='select')[1];
+ const picker=v=>p.nodes(v).find(n=>n.type==='select'&&n.props['aria-label']==='Rewrite model');
  await picker(view).props.onChange({target:{value:''}});await settle();assert.deepEqual(JSON.parse(p.calls[1].body),{useCustomModel:false,enhanceProvider:'',enhanceModel:''});
  await settle();view=p.render();assert.equal(picker(view).props.disabled,false);await picker(view).props.onChange({target:{value:JSON.stringify(['p','m'])}});await settle();assert.deepEqual(JSON.parse(p.calls[2].body),{useCustomModel:true,enhanceProvider:'p',enhanceModel:'m'});
 });
@@ -156,4 +158,58 @@ test('empty catalog falls back to host provider groups, excluding unavailable pr
 test('DSH 0.3 models.catalog provides selectable routes',async()=>{
  const p=panel([ok(defaults)],[{id:'example',models:[{id:'m4',name:'Test model'}]}]);p.render();await settle();const view=p.render();
  assert.equal(p.find(view,'option','Test model')?.props.value,JSON.stringify(['example','m4']));
+});
+
+const styles = (p,view) => p.nodes(view).filter(n=>n.type==='input' && n.props.type==='radio');
+test('WorkBuddy appears first and is selected for missing or unknown values, preserving explicit preferences',async()=>{
+  for (const ruleSet of [undefined,'unknown','workbuddy','legacy','intent-first']) {
+    const p=panel([ok({...defaults,ruleSet})]);p.render();await settle();const view=p.render();
+    const choices=styles(p,view);
+    assert.deepEqual(choices.map(n=>n.props.value),['workbuddy','legacy','intent-first']);
+    assert.deepEqual(choices.map(n=>n.props['aria-label']),['WorkBuddy','Faithful edit','Expand intent']);
+    assert.equal(new Set(choices.map(n=>n.props.name)).size,1);
+    assert.deepEqual(choices.filter(n=>n.props.checked).map(n=>n.props.value),[
+      ['legacy','intent-first'].includes(ruleSet)?ruleSet:'workbuddy',
+    ]);
+    for (const choice of choices) {
+      const hint = p.nodes(view).find(n=>n.props.id===choice.props['aria-describedby']);
+      assert.ok(hint);
+      assert.equal(hint.props.hidden, !choice.props.checked);
+    }
+    assert.equal(p.calls.length,1);
+  }
+});
+
+test('a failed style change rolls back, retry saves only the style and updates the composer',async()=>{
+  const p=panel([ok(defaults),denied,ok({...defaults,ruleSet:'workbuddy'})]);
+  const saved=[];p.hooks.taskStore.listenToSettings(v=>saved.push(v.ruleSet));
+  p.render();await settle();let view=p.render();
+  const first=styles(p,view)[0].props.onChange({target:{checked:true}});
+  assert.equal(styles(p,p.render())[0].props.checked,true);
+  await first;view=p.render();assert.equal(styles(p,view)[1].props.checked,true);
+  await p.find(view,'button','Retry').props.onClick();view=p.render();
+  assert.equal(styles(p,view)[0].props.checked,true);
+  assert.deepEqual(saved,['legacy','workbuddy']);
+  assert.deepEqual(p.calls.slice(1).map(c=>JSON.parse(c.body)),[{ruleSet:'workbuddy'},{ruleSet:'workbuddy'}]);
+});
+
+test('a saved model missing from the current catalog stays selected and is clearly identified',async()=>{
+  const p=panel([ok({...defaults,useCustomModel:true,enhanceProvider:'remote',enhanceModel:'old'})]);
+  p.render();await settle();const view=p.render();
+  const saved=p.find(view,'option','remote / old');
+  assert.equal(saved.props.value,JSON.stringify(['remote','old']));
+  assert.equal(p.find(view,'select').props.value,saved.props.value);
+  assert.ok(p.find(view,'span','The saved model is missing from the list. Your selection is preserved.'));
+  assert.equal(p.calls.length,1);
+});
+
+test('providers with matching model IDs and display names stay distinguishable in a closed picker',async()=>{
+  const p=panel([ok(defaults)],[
+    {id:'one',name:'Shared',models:[{id:'common',name:'Fast'},{id:'unique',name:'Unique'}]},
+    {id:'two',name:'Shared',models:[{id:'common',name:'Quick'},{id:'other',name:'Fast'}]},
+  ]);
+  p.render();await settle();const view=p.render();
+  for (const [provider,id,label] of [['one','common','one / Fast'],['two','common','two / Quick'],['two','other','two / Fast'],['one','unique','Unique']]) {
+    assert.equal(p.find(view,'option',label).props.value,JSON.stringify([provider,id]));
+  }
 });
