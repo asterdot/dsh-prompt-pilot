@@ -27,6 +27,16 @@ test('a browser File supplies a bounded text preview, not a URL', async () => {
   assert.equal(result.skipped, 0);
 });
 
+test('binary documents provide names without reading bytes or consuming the text budget',async()=>{
+  let reads=0;
+  const pdf={name:'C:\\private\\notes.pdf',type:'application/pdf',size:10,arrayBuffer(){reads++;throw Error('binary body was opened')}};
+  const text=new File(['example'],'memo.txt',{type:'text/plain'});
+  const result=await api.readComposerFiles(owner({kind:'file',file:pdf},{kind:'file',file:text}),null,['pdf','text'],{values:{composerFiles:true,composerFileCount:1}});
+  assert.equal(reads,0);assert.equal(result.skipped,1);
+  assert.deepEqual([...result.names],['notes.pdf','memo.txt']);
+  assert.equal(result.files[0].textPreview,'example');
+});
+
 test('image reader honours aggregate byte limit and ignores ordinary files', async () => {
   const image = { kind: 'image', file: new File(['abc'], 'diagram.png', { type: 'image/png' }) };
   const other = { kind: 'file', file: new File(['x'], 'course.txt') };

@@ -24,7 +24,7 @@ function panel(replies, catalog=[{id:'default',models:[{id:'default'}]}], fallba
     useEffect(fn,deps){const i=cursor++,old=slots[i];if(!old||deps.some((v,j)=>v!==old.deps[j])){const next=slots[i]={deps};effects.push(()=>{old?.cleanup?.();next.cleanup=fn()})}}
   };
   vm.runInNewContext(source,{window:{__promptPilotTestHooks:hooks,__ModuleLoader__:{load:d=>{plugin=d.factory(()=>React)}}},AbortController,setInterval:()=>1,clearInterval(){},fetch:async(url,opt)=>{if(url==='/api/prompt-pilot/settings?scope=models')return fallback();assert.equal(url,'/api/prompt-pilot/settings');calls.push(opt);assert.ok(replies.length);return replies.shift()}});
-  assert.ok(plugin.inject.includes('remote.models'));
+  assert.deepEqual([...plugin.inject], ['slots','locale']);
   plugin.apply({effect:fn=>{if(fn.name!=='installStyles')fn()},inject(){},get(){},remote:{models:{catalog:async()=>({ok:true,value:{groups:catalog}})}},locale:{register:(_,d)=>{dictionary=d.en},bind:()=>key=>dictionary[key]},slots:{inject:(_,fn)=>fn(),register:(d,c)=>{if(d.name==='settings.section')Section=c}}});
   function render(){cursor=0;const wrapper=Section({});const tree=wrapper.type(wrapper.props);effects.splice(0).forEach(fn=>fn());return tree;}
   function nodes(tree){return typeof tree==='object'&&tree!==null?[tree,...tree.children.flatMap(nodes)]:[];}
@@ -94,7 +94,7 @@ test('attachment count inputs have no fixed ceilings',async()=>{
   assert.ok(counts.every(n=>!Object.hasOwn(n.props,'max')));
   assert.ok(p.nodes(view).some(n=>n.children.includes('Choose any image count; 0 sends no historical images.')));
   assert.ok(p.nodes(view).some(n=>n.children.includes('0 reads no content; names are still included when off and conversation context is on.')));
- assert.ok(p.nodes(view).some(n=>n.children.some(text=>typeof text==='string'&&text.includes('Names are still included when off; 0 sends no content.'))));
+ assert.ok(p.nodes(view).some(n=>n.children.some(text=>typeof text==='string'&&text.includes('Other formats, off or zero use names only.'))));
 });
 
 test('count fields allow blank editing and save multi-digit image and file counts',async()=>{

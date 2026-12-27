@@ -15,6 +15,25 @@ test('shortcut preserves the saved command id and platform defaults', () => {
   ]) assert.ok(source.includes(row), row);
 });
 
+test('a disabled command returns pass to the host instead of swallowing the shortcut',()=>{
+  let plugin, command;
+  const hooks={};
+  const window={__promptPilotTestHooks:hooks,__ModuleLoader__:{load:d=>{plugin=d.factory(()=>({}))}}};
+  vm.runInNewContext(source,{window});
+  plugin.apply({
+    get(){},effect(){},locale:{bind:()=>key=>key},slots:{inject(){}},
+    inject:(_,fn)=>fn({effect:setup=>setup(),shortcuts:{register:row=>{command=row}}}),
+  });
+  assert.equal(command.resolve().status,'pass');
+  hooks.taskStore.setShortcutAllowed(true);
+  assert.equal(command.resolve().status,'pass');
+  hooks.taskStore.setActiveSession('s');
+  hooks.taskStore.ensure('s').trigger=()=>{};
+  assert.equal(command.resolve().status,'handled');
+  hooks.taskStore.setShortcutAllowed(false);
+  assert.equal(command.resolve().status,'pass');
+});
+
 test('registered shortcut callback honors opt-in and active-trigger gates', () => {
   const marker = 'const runCommand = () => {';
   const start = source.indexOf(marker);

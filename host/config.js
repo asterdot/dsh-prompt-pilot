@@ -39,7 +39,7 @@ export const DEFAULTS = Object.freeze({
   referenceFiles: false,
   // A plugin must not claim a global key unless the user opts in.
   shortcutEnabled: false,
-  ruleSet: RULE_SET_LEGACY,
+  ruleSet: RULE_SET_WORKBUDDY,
 });
 
 /** Hard stop for the adaptive output budget, independent of model metadata. */
@@ -98,7 +98,9 @@ function attachmentCount(value, fallback) {
  * @param raw - the row config supplied by the Loader.
  */
 export function resolveConfig(raw) {
-  const source = raw ?? {};
+  // Schemastery volatile entries may arrive as readable cells at activation.
+  const source = Object.fromEntries(Object.entries(raw ?? {}).map(([key, value]) =>
+    [key, typeof value?.get === 'function' ? value.get() : value]));
   return {
     maxDraftChars: positiveInteger(source.maxDraftChars, DEFAULTS.maxDraftChars, 200000),
     maxOutputChars: positiveInteger(source.maxOutputChars, DEFAULTS.maxOutputChars, 200000),

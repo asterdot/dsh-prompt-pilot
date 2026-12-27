@@ -6,7 +6,10 @@ function sessionChoice(scope, id) {
   try {
     const session = scope.get('sessions')?.get(id);
     if (!session) return;
-    const selection = scope.get('sessionProjections')?.snapshot(session, ['modelSelection'])?.values?.modelSelection;
+    const projections = scope.get('sessionProjections');
+    const view = projections?.getProjections?.(session, ['modelSelection'])
+      ?? projections?.snapshot?.(session, ['modelSelection']);
+    const selection = view?.values?.modelSelection;
     return [selection?.next, selection?.lastUsed].find(usable);
   } catch {
     // A missing session projection must not mask the host default.

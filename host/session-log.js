@@ -9,7 +9,12 @@ export function readDerivedMessages(ctx, sessionId) {
     const session = sessions?.get?.(sessionId) ?? sessions?.get?.(String(sessionId));
     if (session === undefined || session === null) return [];
     const derived = typeof session.deriveMessages === 'function' ? session.deriveMessages() : undefined;
-    return Array.isArray(derived) ? derived : [];
+    // DSH also stores agent notices, injected skills and environment reminders
+    // with role=user. They are neither author intent nor attachment consent.
+    if (!Array.isArray(derived)) return [];
+    return derived.filter(message =>
+      (message?.role === 'user' && (message.source == null || message.source.kind === 'user'))
+      || (message?.role === 'assistant' && (message.source == null || message.source.kind === 'model')));
   } catch {
     return [];
   }

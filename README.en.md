@@ -6,61 +6,37 @@ Write a draft in the DSH composer, click Enhance, review the replacement, and se
 
 **Enhancement calls a model before you send a chat message. It does not send the message, execute the draft, switch modes, or run skills.**
 
-## Source versus published packages
+## Local build 2.3.0
 
-This guide describes the current `main` source. The published package and the working source differ:
+**Shift + click the nib** or press **Shift + Enter** while the nib is focused to preview a smart rewrite. Compare the original with the suggestion, then choose **Apply rewrite** or **Keep original**. Escape cancels. Generating a preview calls your selected model. Applying it reuses that result. The WorkBuddy-inspired style uses your existing DSH model and needs no WorkBuddy account.
 
-| Source | Status | Settings behavior |
-| --- | --- | --- |
-| npm `dsh-prompt-pilot@2.2.3`, GitHub tag `v2.2.3`, and its Release asset | Published snapshots | Image counts are capped at four and file-content counts at two; the subsequent fixes below are absent |
-| Current GitHub `main` | Includes subsequent fixes, without a new package release | Controls remain usable during saves; count fields allow temporary blanks; all four content counts have no fixed ceiling; filenames are no longer truncated to eight |
+The smart editor distinguishes questions, troubleshooting, analysis, writing and development. It aims for a concise request, usually under 800 characters, while prioritizing supplied details. An inquiry should remain an inquiry. For a requested fix, the editor targets the reported behavior and a check for success. Local checks can reject missing literals, changed quantities, lost restrictions, apparent answers or oversized output. Review the result before sending because the checks cannot catch every semantic change.
 
-The source manifest still says `2.2.3`. Check the installation source and commit as well as the version number. Updating `main` does not change npm packages, existing tags, or Release assets.
+## Install or upgrade
 
-## Install and start
+The manifest declares DSH `^0.3.0-alpha.1 || ^0.4.0-rc.1`. This build was tested with DSH `0.4.0-rc.1`. The plugin's own tests require Node.js 22 or later. Use the runtime required by the host when launching DSH.
 
-The manifest declares DSH `^0.3.0-alpha.1` and Node.js `>=22.0.0`. Installation compatibility is determined by the running DSH version. Use a desktop or web profile with the conversation composer, host model service, and an available model. Attachment support also depends on the host and provider.
+If you already linked this local directory, refresh the installed plugins list and check for version 2.3.0. Save any active work and restart DSH if it still displays the old state. For a new install, select the directory or `dist/dsh-prompt-pilot-2.3.0.tgz` in the Desktop plugin manager. This guide covers the local build. Public releases may differ.
 
-To install the published package, add `dsh-prompt-pilot@2.2.3` through DSH plugin management. The regular CLI can manage a web profile:
+For a web profile, substitute the actual absolute path in the following command.
 
 ```sh
-dsh plugin --profile web add dsh-prompt-pilot@2.2.3
+dsh plugin --profile web add "/absolute/path/to/dist/dsh-prompt-pilot-2.3.0.tgz"
 ```
 
-For Desktop, prefer plugin management inside the application. Replace `web` with `desktop` only when using the Desktop-installed CLI that permits management of that reserved profile: initialize the profile by opening Desktop once, then fully quit the application before running the command. The regular npm CLI rejects the reserved `desktop` profile; do not edit the profile manually to bypass this.
+Use the Desktop plugin manager for the reserved desktop profile. Re-adding a package may leave the installed source unchanged. Check its source, version, model, reference settings, counts and shortcuts after an upgrade. Run `npm run pack` from this package's source directory to create a local archive.
 
-To use the current source fixes:
-
-```sh
-git clone https://github.com/asterdot/dsh-prompt-pilot.git
-cd dsh-prompt-pilot
-npm install
-npm run check
-npm test
-npm run pack
-```
-
-Add the resulting archive through plugin management, or install it into a web profile using its actual absolute path:
-
-```sh
-dsh plugin --profile web add "/absolute/path/to/dist/dsh-prompt-pilot-2.2.3.tgz"
-```
-
-Desktop installation follows the CLI conditions above or uses the application's plugin manager. Plugin management can also install a local source directory as a link. A linked directory and a registry package are different sources even when their version numbers match. Re-adding an installed package may return “already installed” without changing its source. Use the plugin manager's source-switching flow; do not assume repeated installation reloads changed files.
-
-For a linked directory, recomposing the profile by re-enabling its plugin can reload modified code on hosts with HMR. Follow any restart instruction returned by the host. Check the model, reference settings, counts, and shortcuts after an upgrade. If another prompt rewriting plugin is enabled, disable one to avoid duplicate controls.
-
-For a first try:
+### First use
 
 1. Enable the plugin in the profile you actually use and select an available DSH model.
-2. Open the plugin settings. Start with the faithful rewrite strategy and the conversation model; image and file-content switches are off by default.
+2. Open the plugin settings. The smart style is the default for new installs. Upgrades retain saved styles. Image and file contents are off by default.
 3. Write a draft and click the Prompt Pilot button in the composer.
 4. Review the replacement, attachment references, and any skill names before sending it yourself.
 5. Undo or keep editing if the result does not fit. A clear draft can legitimately remain unchanged.
 
 ## Enhance, stop, and restore
 
-The main button starts enhancement when idle, stops the request while running, and restores the original while undo is available. Failed or unusable output does not overwrite the original draft. When a model returns questions, the plugin tries to recover a usable rewrite or retry with the classic rules; one enhancement can therefore make multiple model calls.
+The main button starts enhancement when idle, stops the request while running, and restores the original while undo is available. Failed or unusable output does not overwrite the original draft. When the model asks for more details instead of editing, the plugin may recover the usable portion or try one classic rewrite. A correctly rewritten question needs no retry.
 
 Before applying a result, the client checks the session, draft content and revision, and attachment positions. Editing the draft or switching sessions during a request prevents a stale result from overwriting new work.
 
@@ -70,9 +46,9 @@ After manual edits, a separate restore control may remain. It is an explicit req
 
 | Strategy | Config value | Purpose |
 | --- | --- | --- |
-| Faithful rewrite (default) | `legacy` | Preserve intent and specifics; remove repetition and clarify wording and constraints |
+| Faithful edit | `legacy` | Preserve intent and specifics; remove repetition and clarify wording and constraints |
 | Intent-focused rewrite | `intent-first` | Edit only when there is a concrete improvement supported by the available evidence; do not guess missing goals |
-| Compact specification | `workbuddy` | Organize desired results, inputs, dependencies, constraints, and acceptance checks for a handoff |
+| Smart rewrite · WorkBuddy style (default on new installs) | `workbuddy` | Adapt the rewrite to the task and avoid adding unsupported constraints or technologies |
 
 All strategies prepare a prompt rather than executing its task. They instruct the model to preserve language, identifiers, paths, quotations, and literal references such as `@"folder/my file"`. Review the result because model behavior is not guaranteed.
 
@@ -80,7 +56,7 @@ All strategies prepare a prompt rather than executing its task. They instruct th
 
 A model being listed does not establish valid credentials, remaining quota, or support for images or files. Choose a model and provider that support the evidence you want to use.
 
-Settings save automatically. On current `main`, changes are submitted in order while the controls remain usable. A failed save shows an error and a retry action. Count fields may be blank while editing; leaving an unfinished blank restores the last valid value rather than saving zero.
+Settings save automatically. Changes are submitted in order while the controls remain usable. A failed save shows an error and a retry action. Count fields may be blank while editing. Leaving an unfinished blank restores the last valid value.
 
 ## Reference sources
 
@@ -98,7 +74,7 @@ Historical file reading uses previews already present in memory. It does not reo
 
 ### Counts and filenames
 
-On current `main`, the four counts default to `2` and accept any nonnegative safe integer. There is no additional image-four/file-two ceiling. A count is the maximum number of items to use, not a requirement to find that many. `0` means no content, not unlimited. Availability, size, host capabilities, and model support can still reduce the number admitted.
+The four counts default to `2` and accept any nonnegative safe integer. There is no additional image-four/file-two ceiling. A count is the maximum number of items to use, not a requirement to find that many. `0` means no content, not unlimited. Availability, size, host capabilities, and model support can still reduce the number admitted.
 
 Names and content are handled separately. Turning file content off or setting its count to zero does not hide filenames. Current source does not truncate filenames to eight. Draft names have directory parts removed and control characters cleaned; the host sanitizes names too, and long names are shortened.
 
@@ -110,22 +86,22 @@ Names can themselves be sensitive. To exclude draft attachment names, remove tho
 | --- | --- |
 | Individual draft image | Up to `5,000,000 bytes`; valid size limits published by the host take precedence |
 | Aggregate draft images | Up to `10,000,000 bytes` of original data per request; host size limits take precedence |
-| Prepared draft image request | Attachment service is asked for up to `1024 × 1024` and `1 MiB` |
+| Prepared draft image request | DSH stores an image reference for the model adapter. Text-only models skip images |
 | Individual draft file | Up to `5 MiB` (`5,242,880 bytes`) |
 | Draft text-file preview | Up to `6,000` characters |
 | Historical file preview | Existing message preview, truncated to `4,000` characters by default |
 
-Decimal bytes and MiB are different units. Raising counts does not remove size limits or enlarge the model context window. Unsupported, oversized, or unreadable attachments are skipped. Text files are decoded and excerpted; other files are handed to the attachment service when available, without a promise that every format can be parsed.
+Decimal bytes and MiB are different units. Raising counts does not remove size limits or enlarge the model context window. Unsupported, oversized, or unreadable attachments are skipped. Text files are decoded and excerpted. Other files contribute only their names. This avoids disclosing local storage paths.
 
 ### Historical text selection
 
-Only the active conversation's in-memory record is used, not on-disk session logs or other conversations. User and assistant text is ranked by lexical relevance, with newer messages winning ties. By default, at most 24 messages are selected, restored to conversation order, and truncated to 4,000 characters each. The historical text budget is 6,000 tokens and at most 5% of the model context window when metadata is available.
+Only the active conversation's in-memory record is used, not on-disk session logs or other conversations. Injected notices and skill instructions with a host source are excluded. Distinct adjacent Chinese character pairs and other word tokens determine relevance. Newer messages win ties. By default, at most 24 messages are selected, restored to conversation order, and truncated to 4,000 characters each. The historical text budget is 6,000 tokens and at most 5% of the model context window when metadata is available.
 
 These are historical text budgets, not a total request budget for drafts, media, filenames, and every other evidence source. Historical media is selected separately using its counts. Restate critical requirements in the draft or attach the necessary material to the current composer when an excerpt is insufficient.
 
 ## Mode and skill suggestions
 
-For a first-message draft, the plugin can suggest a mode and a short reason, including `standard`, `ptc`, `ops`, `extreme`, or `creative`. Available modes depend on your DSH installation. Advice does not switch modes, and first-message detection uses the in-memory record only.
+For a first-message draft, the plugin can suggest a mode and a short reason, including `standard`, `chat`, `ptc`, `minimal` or `cordis`. Available modes depend on your DSH installation. Advice does not switch modes, and first-message detection uses the in-memory record only.
 
 Skill suggestions are selected locally from the available catalog, grouped by likely or possible relevance. The full catalog is not sent to the rewriting model. Availability depends on the active agent, working directory, and access to the skill tool. The panel can copy skill names; add the names you want to the draft yourself. Copying does not modify the draft, and displaying, copying, or manually adding a name does not immediately load or run that skill. A draft explicitly opting out of skills is respected. Suggestions may be absent without enhancement failing.
 
@@ -157,7 +133,7 @@ Calls are isolated and carry no provider session id or retained model conversati
 | Missing button | Check the active profile, plugin enablement, conversation UI, and duplicate rewriting plugins |
 | Settings work but enhancement does not | Check host model services, selected provider, credentials, and model availability |
 | Model list is unavailable | Retry and check whether the provider is enabled |
-| Saving locks controls or counts remain capped | Check whether you installed the published `2.2.3` snapshot instead of fixed source; the version number alone is insufficient |
+| Incompatible with the current DSH version | Verify that the linked directory or installed archive reports 2.3.0 and reload DSH |
 | A cleared count reappears | Blank is temporary; type `0` or disable its switch if you want no content |
 | The model knows a filename with content off | Names are independent; remove draft attachments or disable conversation context for historical names |
 | Missing file details | Check preview lengths, source switches, file size, existing historical previews, and model format support |
@@ -182,7 +158,7 @@ npm pack --dry-run --ignore-scripts
 
 These check syntax, run regressions, and preview package contents. They do not replace real-host testing. After installation, verify that enhancement leaves the message unsent; stop and undo work; edited drafts and session switches reject stale results; source controls and counts persist; zero reads no content; and shortcut opt-in works.
 
-Configuration defaults: `ruleSet=legacy`, `useCustomModel=false`, `contextEnabled=true`; `contextImages`, `contextFileContents`, `composerImages`, `composerFiles`, and `shortcutEnabled` are false. All four `*Count` fields default to two. `referenceContext`, `referenceImages`, and `referenceFiles` are legacy compatibility keys; new fields take precedence. Use the settings UI rather than overwriting a profile with conflicting old and new values.
+Configuration defaults: `ruleSet=workbuddy`, `useCustomModel=false`, `contextEnabled=true`; `contextImages`, `contextFileContents`, `composerImages`, `composerFiles`, and `shortcutEnabled` are false. All four `*Count` fields default to two. `referenceContext`, `referenceImages`, and `referenceFiles` are legacy compatibility keys; new fields take precedence. Use the settings UI rather than overwriting a profile with conflicting old and new values.
 
 Integration routes:
 

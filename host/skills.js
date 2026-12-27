@@ -79,11 +79,16 @@ export async function addDraftSkill(scope, sessionId, draft, fileNames, outcome,
     const agent = scope.get('agents')?.get(sessionId);
     const registry = scope.get('skills');
     if (!agent || !registry || !scope.get('tools')?.get('skill', agent)) return { outcome, skillAdvice: null };
-    const cwd = scope.get('workingDirectory')?.get(agent.session) ?? agent.session.header.cwd;
+    const directory = scope.get('workingDirectory');
+    const host = directory?.host?.(agent.session);
+    const cwd = host?.cwd ?? directory?.get?.(agent.session) ?? agent.session.header.cwd;
     const deadline = AbortSignal.timeout(1000);
     const discoverySignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
-    const catalog = await registry.snapshot({ scope: agent, cwd, signal: discoverySignal });
-    const selection = selectDraftSkill(draft, fileNames, catalog.skills, outcome.text);
+    const catalog = await registry.snapshot({ scope: agent, cwd, ...(host ? {host:host.id} : {}), signal: discoverySignal });
+    const skills = host && scope.get('execHostPolicy')?.canSwitchHosts?.(agent.session) === false
+      ? catalog.skills.filter(skill => skill.resourceBase?.kind !== 'directory' || skill.resourceBase.host === host.id)
+      : catalog.skills;
+    const selection = selectDraftSkill(draft, fileNames, skills, outcome.text);
     return { outcome, skillAdvice: selection.likely.length || selection.possible.length ? selection : null };
   } catch {
     // Skill discovery must never fail a finished rewrite; the client shows that

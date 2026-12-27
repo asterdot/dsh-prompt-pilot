@@ -7,11 +7,12 @@ export const REWRITE_ONLY_DIRECTIVE = 'Rewrite the draft for the user to review 
 
 /** The first-message preamble that additionally asks for one MODE_ADVICE line. */
 export const MODE_ADVICE_DIRECTIVE = [
-  'For this first message, assess the underlying task (not the act of rewriting) and its complete expected workflow. Emit one separate first line before the rewrite result, even when the result is UNCHANGED: MODE_ADVICE <id> | <one short task-specific reason in the draft language>.',
-  'When the draft asks you to read handover documents, inspect a codebase, take over an existing project, continue unfinished work, or follow up on TODOs, treat it as project onboarding and sustained delivery: first understand the handover, then reconcile it with the actual workspace, map completed work, open tasks, dependencies and risks, plan multiple stages, execute incrementally, verify each stage, and leave a follow-up state. Do not judge only the first file read or Git check. Consider attachment count/size, repository size, TODO count, dependency chains, and whether later validation or follow-up is required.',
-  'For a substantial handover or multi-stage project, do not default to standard and do not pre-exclude ops or ptc. Choose ptc when the work needs coordinated batches of inspection, implementation, testing, and follow-up; choose ops when the dominant first phase is large-scale local file or repository retrieval, filtering, or aggregation; choose creative for developing or customizing DSH itself; choose extreme only for intentionally testing an agent with minimal tools. Choose standard only after the project scope is demonstrably small and sequential.',
-  'Keep constraints from the handover: avoid repeating completed work, use the actual workspace as authority when documents differ, and never commit, push, or add a remote repository unless explicitly authorized. Give a concrete brief reason (up to 120 characters) based on the evidence. Do not use standard as a catch-all for uncertainty. Keep the original rewrite status and text format after this line. Never put the recommendation inside the rewrite.',
+  'For this first message only, put one line BEFORE the rewrite (including UNCHANGED): MODE_ADVICE <id> | <reason in the draft language, up to 120 characters>. Do not put the advice in the draft.',
+  'Consider the whole task. Use chat for discussion, questions or web research without local files or commands. Use standard for routine code and file work, ptc for batches of tool use, aggregation or staged project handover, minimal only for intentionally testing basic agent behavior, and cordis for creating DSH plugins or customizing DSH itself.',
+  'Give a concrete reason. A handover can require reconciling documents with the workspace, dependencies, unfinished work and validation. These are considerations for mode selection only; never add them as new requirements.',
 ].join('\n');
+
+const aliases = { ops: 'ptc', extreme: 'minimal', creative: 'cordis' };
 
 /** Split a leading MODE_ADVICE line off the model answer. */
 export function splitModeAdvice(raw) {
@@ -19,11 +20,12 @@ export function splitModeAdvice(raw) {
   const header = (line) => line.trimStart().replace(/^(\*\*|__|\x60)(MODE_ADVICE)\1/iu, '$2');
   const tagged = /^MODE_ADVICE(?:\s|[:：]|$)/iu;
   if (!tagged.test(header(lines[0]))) return { text: raw };
-  const result = /^MODE_ADVICE(?:[\t ]*[:：][\t ]*|[\t ]+)(standard|ptc|ops|extreme|creative)[\t ]*[|｜][\t ]*(.+)$/iu.exec(header(lines.shift()));
+  const result = /^MODE_ADVICE(?:[\t ]*[:：][\t ]*|[\t ]+)(standard|chat|ptc|minimal|cordis|ops|extreme|creative)[\t ]*[|｜][\t ]*(.+)$/iu.exec(header(lines.shift()));
   const text = lines.filter((line) => !tagged.test(header(line))).join('\n');
   const reason = result?.[2].trim();
   if (!reason || reason.length > 120 || /[\p{Cc}\p{Cf}]/u.test(reason)) return { text };
-  return { text, advice: { mode: result[1].toLowerCase(), reason } };
+  const id = result[1].toLowerCase();
+  return { text, advice: { mode: aliases[id] ?? id, reason } };
 }
 
 /** Does this draft describe taking over or continuing an existing project? */

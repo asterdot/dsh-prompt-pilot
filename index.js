@@ -61,7 +61,8 @@ export function apply(ctx, rawConfig) {
   mount({
     path: CONTEXT_STATUS_PATH,
     methods: ['GET'],
-    fetch: (request) => {
+    requestBody: 'buffered',
+    fetch: async (request) => {
       const sessionId = new URL(request.url).searchParams.get('sessionId') ?? undefined;
       return Response.json({ ok: true, hasContext: sessionHasContext(ctx, sessionId) });
     },

@@ -80,9 +80,10 @@ window.__ModuleLoader__.load({
       '.dsh-pp_skillCopy:hover{background:var(--pp-fill)}',
 
       // ---- composer floating panel --------------------------------------
-      '.dsh-pp_results{position:static;min-width:0;max-width:100%}',
+      '.dsh-pp_details{display:inline-flex;flex:none;align-items:center}',
       '.dsh-pp_statusFrame{color-scheme:light dark;position:absolute;bottom:calc(100% + 10px);right:0;z-index:40;box-sizing:border-box;width:min(320px,calc(100vw - 24px));max-height:min(60vh,420px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 30px 10px 12px;border:1px solid var(--pp-border2);border-radius:10px;background:var(--pp-bg);color:var(--pp-text);box-shadow:0 10px 30px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08);font-size:12px;line-height:1.55}',
-      '.dsh-pp_statusFrame::after{content:"";position:absolute;right:14px;bottom:-5px;width:9px;height:9px;background:inherit;border-right:1px solid var(--pp-border2);border-bottom:1px solid var(--pp-border2);transform:rotate(45deg)}',
+      '.dsh-pp_statusFrame[popover]{position:fixed;inset:auto;margin:0;white-space:normal;overflow-wrap:anywhere}',
+      '.dsh-pp_statusFrame[popover]:not(:popover-open){display:none}',
       '.dsh-pp_statusFrame[data-tone="error"]{border-color:var(--pp-danger)}',
       '.dsh-pp_panelClose{position:absolute;top:6px;right:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--pp-r2);background:transparent;color:var(--pp-text2);font-size:15px;line-height:1;cursor:pointer}',
       '.dsh-pp_panelClose:hover{background:var(--pp-fill);color:var(--pp-text)}',
@@ -98,7 +99,6 @@ window.__ModuleLoader__.load({
       '.dsh-pp_skillHead{display:flex;align-items:center;gap:6px}',
       '.dsh-pp_copyBtn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;border:1px solid transparent;border-radius:var(--pp-r2);background:transparent;color:var(--pp-brand);font:inherit;font-size:11px;cursor:pointer}',
       '.dsh-pp_copyBtn:hover{background:var(--pp-fill)}',
-      '.dsh-pp_empty{color:var(--pp-text2)}',
 
       // ---- settings page ------------------------------------------------
       '.dsh-pp-settings{container-type:inline-size;display:flex;flex-direction:column;gap:14px;width:min(100%,720px);color:var(--pp-text);font-size:13px;line-height:1.5}',
@@ -176,9 +176,23 @@ window.__ModuleLoader__.load({
       '@container (max-width:490px){.dsh-pp-rail:has(select),.dsh-pp-selectWrap,.dsh-pp-select{width:100%}.dsh-pp-settingsHead,.dsh-pp-rail{flex-wrap:wrap}.dsh-pp-sub{margin-left:6px;padding-left:10px}}',
       '.dsh-pp_root[data-prompt-pilot] > button{appearance:none;box-sizing:border-box;width:28px;min-width:28px;max-width:28px;height:28px;min-height:28px;max-height:28px;padding:0;margin:0;display:inline-grid;place-items:center;line-height:0;gap:0;flex:none}',
       '.dsh-pp_root > button svg{width:16px;height:16px;display:block;margin:0;padding:0}',
-      '.dsh-pp_root .dsh-pp_results{position:absolute;right:0;top:0}',
       '.dsh-pp-tip[popover]{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);padding:6px 10px;border:0;border-radius:7px;background:var(--pp-text);color:var(--pp-bg);box-shadow:0 3px 10px rgb(0 0 0 / 14%);font:500 12px/18px system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;user-select:none}',
       '.dsh-pp-tip:not(:popover-open){display:none}',
+      '.dsh-pp-preview{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(78vh,710px);overflow:hidden;border:1px solid var(--pp-border);border-radius:16px;background:var(--pp-bg);color:var(--pp-text);box-shadow:0 16px 68px rgba(0,0,0,.22);font:400 14px/1.65 system-ui,sans-serif;text-align:left;white-space:normal}',
+      '.dsh-pp-preview[open]{display:flex;flex-direction:column}',
+      '.dsh-pp-preview::backdrop{background:rgba(12,20,36,.28)}',
+      '.dsh-pp-preview header,.dsh-pp-preview footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:15px 20px}',
+      '.dsh-pp-preview header{border-bottom:1px solid var(--pp-border)}',
+      '.dsh-pp-preview header strong{font-size:16px;font-weight:600;line-height:1.4}',
+      '.dsh-pp-preview header span,.dsh-pp-preview small{font-size:12px;color:var(--pp-text2)}',
+      '.dsh-pp-preview footer{justify-content:flex-end;border-top:1px solid var(--pp-border)}',
+      '.dsh-pp-preview footer .dsh-pp-btn{height:34px;min-width:84px;font-size:13px}',
+      '.dsh-pp-previewBody{padding:16px 20px;overflow:auto;overscroll-behavior:contain;min-height:0;display:grid;gap:16px}',
+      '.dsh-pp-previewBody p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}',
+      '.dsh-pp-previewSource{color:var(--pp-text2);font-size:13px}',
+      '.dsh-pp-previewTarget{border-left:3px solid var(--pp-brand);padding-left:13px}',
+      '.dsh-pp-previewTarget small{color:var(--pp-brand);font-weight:600}',
+      '.dsh-pp-previewTarget p{line-height:1.75}',
     ].join('\n');
 
     // The stylesheet is installed once per document, but it must also exist
@@ -229,7 +243,7 @@ window.__ModuleLoader__.load({
       'label.contextAware': '{base}（已参考本会话上下文）',
       'context.group': '会话上下文',
       'context.composerImages': '随提示词发送图片',
-      'context.composerFiles': '随提示词发送文件',
+      'context.composerFiles': '参考草稿文件文本',
       'context.includeImages': '草稿图片内容',
       'context.includeFileContents': '草稿文件内容',
       'context.imageCount': '图片数上限',
@@ -238,7 +252,19 @@ window.__ModuleLoader__.load({
       'context.images': '历史图片内容',
       'context.files': '历史文件内容',
       'shortcut.run': '增强提示词',
-      'tip.idle': '润色提示词',
+      'tip.idle': '润色提示词 · Shift + 点击预览智能改写',
+      'preview.title': '智能改写',
+      'preview.original': '原稿',
+      'preview.suggestion': '建议稿',
+      'preview.apply': '应用改写',
+      'preview.keep': '保留原稿',
+      'preview.chars': '{count} 字',
+      'focus.general': '整理需求',
+      'focus.question': '澄清问题',
+      'focus.debug': '问题排查',
+      'focus.build': '开发与交付',
+      'focus.analysis': '分析与比较',
+      'focus.writing': '写作与表达',
       'tip.busy': '停止润色',
       'tip.undo': '恢复原稿',
       'tip.error': '重新润色',
@@ -252,7 +278,10 @@ window.__ModuleLoader__.load({
       'state.imagesSkipped': '有 {count} 张图片未能读取，本次增强未参考它们。',
       'state.evidenceSkipped': '有 {count} 个附件未能读取，本次增强未参考它们。',
       'state.noRewrite': '这次没有改写',
-      'state.unchanged': '原稿已足够清晰，保持不变。',
+      'state.unchanged': '本次未改写。',
+      'reason.constraint-lost': '建议稿可能遗漏原文中的限制、数值或引用，已保留原稿。',
+      'reason.intent-changed': '模型可能直接回答了问题或改变了任务，已保留原稿。',
+      'reason.output-too-long': '建议稿过长，已保留原稿，避免截断内容。',
       'reason.rewrite': '已优化表达与要求结构。',
       'reason.punctuation-only': '仅有标点或空白变化，已保留原稿。',
       'reason.model-unchanged': '模型未提出实质改写，已保留原稿。',
@@ -262,11 +291,10 @@ window.__ModuleLoader__.load({
       'nav': '提示词领航',
       'mode.standard': '建议：标准模式',
       'mode.ptc': '建议：PTC 模式',
-      'mode.ops': '建议：OPS (PTC) 模式',
-      'mode.extreme': '建议：极简模式',
-      'mode.creative': '建议：创造模式',
+      'mode.chat': '建议：聊天模式',
+      'mode.minimal': '建议：极简模式',
+      'mode.cordis': '建议：创造模式',
       'mode.confirm': '发送前请确认对话模式',
-      'skill.empty': '暂无相关技能建议',
       'skill.likely': '很可能用到',
       'skill.possible': '可能用到',
       'skill.copy': '复制技能名',
@@ -276,7 +304,7 @@ window.__ModuleLoader__.load({
       'settings.shortcut.rejected': '快捷键不可用：{reason}',
       'settings.shortcut.unavailable': '当前环境不支持自定义快捷键。',
       "prefs.title": "改写偏好",
-      "prefs.intro": "决定草稿如何改写，以及模型可以参考哪些内容。",
+      "prefs.intro": "点击笔尖按下方偏好润色。按住 Shift 点击可单次预览智能改写，确认后才替换原稿。",
       "prefs.feedback": "反馈问题",
       "prefs.loading": "正在读取偏好设置…",
       "prefs.retry": "重试",
@@ -287,10 +315,10 @@ window.__ModuleLoader__.load({
       "prefs.strategy": "改写方式",
       "prefs.legacy": "忠实润色",
       "prefs.intent-first": "展开意图",
-      "prefs.workbuddy": "精简规格",
+      "prefs.workbuddy": "智能改写 · WorkBuddy 风格",
       "prefs.legacyHint": "保留原意和具体信息，只补充执行所需的条件。",
       "prefs.intent-firstHint": "展开目标、输入和验收要求，适合简短草稿。",
-      "prefs.workbuddyHint": "聚焦交付内容和约束，适合开发需求。",
+      "prefs.workbuddyHint": "按任务调整写法，提问保留问意，排错写清现象，执行任务突出目标和验收条件。",
       "prefs.model": "改写模型",
       "prefs.fixed": "固定模型",
       "prefs.follow": "跟随当前会话",
@@ -300,7 +328,7 @@ window.__ModuleLoader__.load({
       "prefs.images": "参考草稿图片",
       "prefs.imagesHint": "数量可自行设置，0 表示不发送图片。单张及总大小受附件服务限制。",
       "prefs.files": "读取附件内容",
-      "prefs.filesHint": "每个文件不超过 5 MiB。关闭后仍会参考文件名；设为 0 时不发送内容。",
+      "prefs.filesHint": "每个文本文件最多 5 MiB，摘取前 6000 字符。其他格式、关闭或设为 0 时仅参考文件名。",
       "context.imagesHint": "数量可自行设置，0 表示不发送历史图片。",
       "context.filesHint": "设为 0 时不读取内容；关闭后仍会参考文件名（参考会话开启时）。",
       "prefs.privacy": "参考范围",
@@ -340,7 +368,19 @@ window.__ModuleLoader__.load({
       'context.images': 'Historical image content',
       'context.files': 'Historical file content',
       'shortcut.run': 'Enhance prompt',
-      'tip.idle': 'Polish prompt',
+      'tip.idle': 'Polish prompt · Shift + click to preview a smart rewrite',
+      'preview.title': 'Smart rewrite',
+      'preview.original': 'Original',
+      'preview.suggestion': 'Suggestion',
+      'preview.apply': 'Apply rewrite',
+      'preview.keep': 'Keep original',
+      'preview.chars': '{count} characters',
+      'focus.general': 'Task',
+      'focus.question': 'Question',
+      'focus.debug': 'Troubleshooting',
+      'focus.build': 'Development',
+      'focus.analysis': 'Analysis',
+      'focus.writing': 'Writing',
       'tip.busy': 'Stop polishing',
       'tip.undo': 'Restore draft',
       'tip.error': 'Retry polishing',
@@ -354,7 +394,10 @@ window.__ModuleLoader__.load({
       'state.imagesSkipped': '{count} image(s) could not be read; this enhancement did not use them.',
       'state.evidenceSkipped': '{count} attachment(s) could not be read; this enhancement did not use them.',
       'state.noRewrite': 'Nothing was rewritten this time.',
-      'state.unchanged': 'Your draft was clear enough and was kept unchanged.',
+      'state.unchanged': 'No rewrite applied.',
+      'reason.constraint-lost': 'The suggestion may have lost a constraint, value or reference. Your draft was kept.',
+      'reason.intent-changed': 'The suggestion may have answered the question or changed the task. Your draft was kept.',
+      'reason.output-too-long': 'The suggestion was too long. Your original draft was kept intact.',
       'reason.rewrite': 'Clarity and requirement structure were improved.',
       'reason.punctuation-only': 'Only punctuation or spacing changed; the original was kept.',
       'reason.model-unchanged': 'The model proposed no substantive rewrite; the original was kept.',
@@ -364,11 +407,10 @@ window.__ModuleLoader__.load({
       'nav': 'Prompt Pilot',
       'mode.standard': 'Suggested: Standard',
       'mode.ptc': 'Suggested: PTC',
-      'mode.ops': 'Suggested: OPS (PTC)',
-      'mode.extreme': 'Suggested: Extreme',
-      'mode.creative': 'Suggested: Creative',
+      'mode.chat': 'Suggested: Chat',
+      'mode.minimal': 'Suggested: Minimal',
+      'mode.cordis': 'Suggested: Creator',
       'mode.confirm': 'Check the conversation mode before sending',
-      'skill.empty': 'No relevant skill suggestions',
       'skill.likely': 'Likely needed',
       'skill.possible': 'Possibly needed',
       'skill.copy': 'Copy skill names',
@@ -378,7 +420,7 @@ window.__ModuleLoader__.load({
       'settings.shortcut.rejected': 'Shortcut unavailable: {reason}',
       'settings.shortcut.unavailable': 'This environment does not support custom shortcuts.',
       "prefs.title": "Rewrite preferences",
-      "prefs.intro": "Choose how drafts are edited and what the model may read.",
+      "prefs.intro": "Click the nib to use your preferences. Shift + click to preview a one-off smart rewrite before applying it.",
       "prefs.feedback": "Report an issue",
       "prefs.loading": "Reading preferences…",
       "prefs.retry": "Retry",
@@ -389,10 +431,10 @@ window.__ModuleLoader__.load({
       "prefs.strategy": "Rewrite style",
       "prefs.legacy": "Faithful edit",
       "prefs.intent-first": "Develop the brief",
-      "prefs.workbuddy": "Compact specification",
+      "prefs.workbuddy": "Smart rewrite · WorkBuddy style",
       "prefs.legacyHint": "Preserve the original facts and clarify what is needed to act.",
       "prefs.intent-firstHint": "Expand a short draft into a brief with inputs and acceptance criteria.",
-      "prefs.workbuddyHint": "Focus a development request on the deliverable and its constraints.",
+      "prefs.workbuddyHint": "Keep questions open, clarify symptoms for debugging and highlight outcomes and checks for tasks.",
       "prefs.model": "Rewrite model",
       "prefs.fixed": "Use a specific model",
       "prefs.follow": "Follow this conversation",
@@ -402,7 +444,7 @@ window.__ModuleLoader__.load({
       "prefs.images": "Include draft images",
       "prefs.imagesHint": "Choose any image count; 0 sends no images. Per-image and total size follow attachment service limits.",
       "prefs.files": "Read attached files",
-      "prefs.filesHint": "Each file is limited to 5 MiB. Names are still included when off; 0 sends no content.",
+      "prefs.filesHint": "Read up to 6,000 characters per text file (5 MiB max). Other formats, off or zero use names only.",
       "context.imagesHint": "Choose any image count; 0 sends no historical images.",
       "context.filesHint": "0 reads no content; names are still included when off and conversation context is on.",
       "prefs.privacy": "Sources",
@@ -442,6 +484,7 @@ window.__ModuleLoader__.load({
     const shortenAttachmentLabel = (name) => {
       let value = String(name).trim();
       if (value.startsWith('@')) value = value.slice(1);
+      if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
       try {
         if (/^https?:\/\//iu.test(value)) {
           const url = new URL(value);
@@ -508,31 +551,19 @@ window.__ModuleLoader__.load({
       return draft.replace(/[\uE100-\uE11D\uFFFC]/gu, '');
     };
 
-    // A disk path typed with a plausible extension — the model is told never to
-    // write these, and the sanitizer shortens leftovers the model may produce.
-    const ATTACHMENT_PATH_RE = /(?:[A-Za-z]:[\\\\/][^\s"'\x60<>|]{1,300}?\.(?:txt|md|markdown|json|jsonc|ya?ml|toml|ini|cfg|csv|tsv|log|xml|html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|py|rb|go|rs|java|kt|swift|c|h|cpp|hpp|cs|php|sh|bat|ps1|sql|pdf|docx?|xlsx?|pptx?|zip|7z|rar|gz|tgz))(?=$|[\s.,;:!?)\]}】」』"'\x60])/u;
-
-    /**
-     * Clean model output before it enters the composer: strip reference
-     * placeholder noise and shorten invented disk paths. A reference the user
-     * typed themselves (an @-mention in the original draft) is preserved
-     * verbatim; anything else gets the shortened leaf name.
-     */
+    // Compare against the projected draft, never the raw labels of native
+    // chips. An equal leaf name alone does not authorize a new absolute path.
+    const ATTACHMENT_PATH_RE = /(?:[A-Za-z]:[\\/]|\/(?:Users|home|mnt|var|tmp)\/)[^\s"'\x60<>|，。；！？、）】]+/gu;
     const sanitizeForInsert = (text, typedDraft) => {
-      let out = String(text).replace(/\uFFFC/gu, '').replace(/[\uE100-\uE11D]/gu, '');
-      const typedRefs = new Set();
-      const typedWalker = /[@＠]([^\s@，。；、"'\x60（）()【】\[\]<>]{1,240})/gu;
-      for (const match of String(typedDraft ?? '').matchAll(typedWalker)) typedRefs.add(match[1]);
-      out = out.replace(/[@＠]([^\s@，。；、"'\x60（）()【】\[\]<>]{1,240})/gu, (whole, name) => {
-        if (typedRefs.has(name)) return whole;
-        return '@' + shortenAttachmentLabel(name);
+      const typed = String(typedDraft ?? '');
+      const clean = stripChipLabels(String(text));
+      const paths = new Set(typed.match(ATTACHMENT_PATH_RE) ?? []);
+      return clean.replace(/[@＠]"[^"\n]+"|[@＠][^\s@，。；、"'\x60（）()【】\[\]<>]+|(?:[A-Za-z]:[\\/]|\/(?:Users|home|mnt|var|tmp)\/)[^\s"'\x60<>|，。；！？、）】]+/gu, value => {
+        if (paths.has(value) || typed.includes(value)) return value;
+        const quoted = /^[@＠]"/u.test(value);
+        const leaf = shortenAttachmentLabel(value);
+        return quoted ? '@"' + leaf + '"' : /^[@＠]/u.test(value) ? '@' + leaf : leaf;
       });
-      out = out.replace(ATTACHMENT_PATH_RE, (whole) => {
-        const leaf = whole.split(/[\\\\/]/u).filter(Boolean).pop() ?? whole;
-        if (typedRefs.has(leaf) || typedRefs.has(whole)) return whole;
-        return leaf;
-      });
-      return out;
     };
 
     /**
@@ -549,16 +580,30 @@ window.__ModuleLoader__.load({
       if (!chips.length) return { whole: true, text: cleanText };
       let clipboard = 0, detect = 0;
       const segments = [];
+      // A smart rewrite may retain the markers verbatim. Reuse the original
+      // chips at those positions instead of inserting a duplicate text label.
+      const markers = chips.map(chip => '[附件' + chip.number + ': ' + chip.label + ']');
+      const gaps = [];
+      let cursor = 0;
+      for (const marker of markers) {
+        const index = cleanText.indexOf(marker, cursor);
+        if (index < 0 || cleanText.indexOf(marker, index + 1) !== -1) break;
+        gaps.push(cleanText.slice(cursor, index));
+        cursor = index + marker.length;
+      }
+      const aligned = gaps.length === chips.length;
+      if (aligned) gaps.push(cleanText.slice(cursor));
+      else for (const marker of markers) cleanText = cleanText.replaceAll(marker, '');
       for (const chip of chips) {
         const gap = chip.start - clipboard;
         if (gap < 0) throw new Error('Overlapping attachment positions');
-        if (gap) segments.push({ start: detect, end: detect + gap, text: '' });
+        if (gap || aligned) segments.push({ start: detect, end: detect + gap, text: aligned ? gaps[segments.length] : '' });
         detect += gap + 1;
         clipboard = chip.end;
       }
       const tail = before.length - clipboard;
-      if (tail || !segments.length) segments.push({ start: detect, end: detect + tail, text: '' });
-      segments.at(-1).text = cleanText;
+      if (tail || !segments.length || aligned) segments.push({ start: detect, end: detect + tail, text: aligned ? gaps.at(-1) : '' });
+      if (!aligned) segments.at(-1).text = cleanText;
       return { whole: false, segments };
     };
 
@@ -669,11 +714,11 @@ window.__ModuleLoader__.load({
         if (namesOnly) continue;
         if (files.length >= limitOr(policy?.values?.composerFileCount, 2)) { skipped++; continue; }
         try {
-          const bytes = await readBoundedComposerBytes(file, limitOr(limits.maxFileBytes, 5242880));
           const mediaType = file.type || 'application/octet-stream';
           const descriptor = { name, mediaType };
-          if (isTextualComposerFile(descriptor)) descriptor.textPreview = makeComposerTextPreview(decodeComposerText(bytes), limits.textPreviewChars);
-          else descriptor.data = bytesToBase64(bytes);
+          if (!isTextualComposerFile(descriptor)) { skipped++; continue; }
+          const bytes = await readBoundedComposerBytes(file, limitOr(limits.maxFileBytes, 5242880));
+          descriptor.textPreview = makeComposerTextPreview(decodeComposerText(bytes), limits.textPreviewChars);
           files.push(descriptor);
         } catch { skipped++; }
       }
@@ -715,6 +760,11 @@ window.__ModuleLoader__.load({
       const patch = (sessionId, changes) => {
         const task = ensure(sessionId);
         Object.assign(task, changes);
+        if (changes.controller === null) {
+          task.origin = '';
+          task.originMount = null;
+          task.originAttachments = null;
+        }
         emit();
       };
 
@@ -870,6 +920,8 @@ window.__ModuleLoader__.load({
      */
     function EnhanceControl({ sessionId, useInput, inputActions, t, useSession }) {
       const tipRef = useRef(null);
+      const previewRef = useRef(null);
+      const detailsRef = useRef(null);
       const tipCleanup = useRef(null);
       const hideTip = () => tipCleanup.current?.();
       const showTip = event => {
@@ -905,12 +957,13 @@ window.__ModuleLoader__.load({
         onPointerDown:hideTip, onBlur:hideTip, onKeyDown:hideTip,
         onFocus:e => { if (e.currentTarget.matches(':focus-visible')) showTip(e); },
       });
-      const firstDraft = useSession((state) => state?.blank === true && state?.promptAttempted !== true && state?.running !== true && state?.subagent !== true);
+      const firstDraft = useSession((state) => state?.blank === true && state?.promptAttempted !== true && state?.running !== true && !state?.subagent);
       const input = useInput((state) => state);
       const draft = typeof input?.draft === 'string' ? input.draft : '';
       const draftRev = typeof input?.draftRev === 'number' ? input.draftRev : 0;
       const phase = typeof input?.phase === 'string' ? input.phase : 'plain';
       const attachmentIds = Array.isArray(input?.attachmentIds) ? input.attachmentIds : [];
+      const attachmentKey = JSON.stringify(attachmentIds);
       const occurrences = Array.isArray(input?.occurrences) ? input.occurrences : [];
 
       const [, bump] = useState(0);
@@ -925,6 +978,32 @@ window.__ModuleLoader__.load({
       const restore = task.restore;
       const contextAware = task.contextAware === true;
       useEffect(() => { setDismissed(true); }, [sessionId, draftRev, draft, busy]);
+      useEffect(() => {
+        const panel = detailsRef.current;
+        if (dismissed || !panel?.showPopover || !panel.isConnected) return;
+        const anchor = panel.parentElement.parentElement;
+        const view = panel.ownerDocument.defaultView;
+        const position = () => {
+          const rect = anchor.getBoundingClientRect();
+          const {width,height} = panel.getBoundingClientRect();
+          const below = rect.bottom + 8;
+          const top = below + height < view.innerHeight - 8 ? below : rect.top - height - 8;
+          panel.style.top = Math.max(8,top) + 'px';
+          panel.style.left = Math.max(8,Math.min(rect.right - width,view.innerWidth - width - 8)) + 'px';
+        };
+        const escape = event => { if (event.key === 'Escape') setDismissed(true); };
+        panel.showPopover();
+        position();
+        view.addEventListener('scroll',position,true);
+        view.addEventListener('resize',position);
+        view.addEventListener('keydown',escape,true);
+        return () => {
+          view.removeEventListener('scroll',position,true);
+          view.removeEventListener('resize',position);
+          view.removeEventListener('keydown',escape,true);
+          if (panel.isConnected) panel.hidePopover();
+        };
+      }, [dismissed, sessionId, draftRev, busy, failure, notice]);
 
       // Composer policy and context status are polled as a pair: both come from
       // the host, both only matter between runs, and one fetch each keeps the
@@ -983,10 +1062,10 @@ window.__ModuleLoader__.load({
       const running = task.controller;
       useEffect(() => {
         if (!running || task.controller !== running) return;
-        if (task.origin === draft && (task.originMount !== mount.current || task.originRev === draftRev)) return;
+        if (task.origin === draft && task.originAttachments === attachmentKey && (task.originMount !== mount.current || task.originRev === draftRev)) return;
         running.abort();
         taskStore.patch(sessionId, {phase:'idle', controller:null, result:null, notice:null, failure:null, announce:null});
-      }, [sessionId, running, draft, draftRev]);
+      }, [sessionId, running, draft, draftRev, attachmentKey]);
       useEffect(() => {
         taskStore.setActiveSession(sessionId);
         return () => { if (taskStore.isActive(sessionId)) taskStore.setActiveSession(null); };
@@ -999,7 +1078,7 @@ window.__ModuleLoader__.load({
           const initial = revision();
           if (Number.isFinite(initial) && initial !== beforeRev) return { ok: false };
           const chips = chipEntries(before, occurrencesRef.current);
-          const clean = inverse ? text : sanitizeForInsert(text, before);
+          const clean = inverse ? text : sanitizeForInsert(text, draftForModel(before, occurrencesRef.current));
           const plan = planDraftReplacement(clean, before, occurrencesRef.current);
           // Save every gap (even empty ones). Undo restores each gap without
           // inserting chip labels as text or moving an attachment.
@@ -1016,7 +1095,9 @@ window.__ModuleLoader__.load({
           const target = inverse ? inverse.gaps : segments.map(s => plan.whole ? clean : (plan.segments.find(p => p.start === s.start && p.end === s.end)?.text ?? ''));
           if (inverse && (JSON.stringify(labels) !== JSON.stringify(inverse.labels) || target.length !== gaps.length)) return { ok: false };
           const produced = target.map((s,i) => s + (labels[i] ?? '')).join('');
-          if (plan.whole && typeof inputActions?.setDraft === 'function') {
+          // Prefer the revision-checked editor path. setDraft flattens native
+          // quote nodes in 0.4 and must never be a fallback for a refused span.
+          if (plan.whole && typeof inputActions?.insertText !== 'function' && typeof inputActions?.setDraft === 'function') {
             if (inputActions.setDraft(produced) === false) return { ok: false };
           } else {
             const edits = segments.map((s,i) => ({...s, text:target[i], old:gaps[i]})).filter(s => s.text !== s.old);
@@ -1050,11 +1131,13 @@ window.__ModuleLoader__.load({
       };
 
       /** Run one enhancement against the host route. */
-      const run = async () => {
+      const run = async (preview = false) => {
         if (busy) {
           task.controller?.abort();
           return;
         }
+        const current = taskStore.ensure(sessionId);
+        if (current.controller || current.result || !taskStore.isActive(sessionId) || phaseRef.current !== 'plain') return;
         const before = latestDraft.current;
         if (before.trim().length === 0) {
           taskStore.patch(sessionId, { notice: null, announce: null, failure: null });
@@ -1062,7 +1145,7 @@ window.__ModuleLoader__.load({
         }
         const originRev = latestRev.current; const originOccurrences = occurrencesRef.current.slice();
         const controller = new AbortController();
-        taskStore.patch(sessionId, { phase: 'running', failure: null, notice: null, announce: null, origin: before, originRev, originMount:mount.current, controller });
+        taskStore.patch(sessionId, { phase: 'running', failure: null, notice: null, announce: null, origin: before, originRev, originAttachments:attachmentKey, originMount:mount.current, controller });
         (async () => {
           try {
             const conversation = conversationResolver();
@@ -1075,6 +1158,7 @@ window.__ModuleLoader__.load({
             controller.signal.throwIfAborted();
             const payload = {
               sessionId,
+              ...(preview ? {preview:true} : {}),
               draft: draftForModel(before, originOccurrences),
               wantModeAdvice: firstDraft === true,
               images: imageResult.images,
@@ -1097,7 +1181,7 @@ window.__ModuleLoader__.load({
             let modeAdvice = null;
             if (body.modeAdvice !== undefined && body.modeAdvice !== null) {
               const advice = body.modeAdvice;
-              if (advice && typeof advice.mode === 'string' && /^(?:standard|ptc|ops|extreme|creative)$/iu.test(advice.mode) && typeof advice.reason === 'string' && advice.reason.length > 0) {
+              if (advice && typeof advice.mode === 'string' && /^(?:standard|chat|ptc|minimal|cordis)$/u.test(advice.mode) && typeof advice.reason === 'string' && advice.reason.length > 0) {
                 modeAdvice = advice;
               } else if (firstDraft === true) {
                 modeAdvice = { mode: null };
@@ -1114,11 +1198,17 @@ window.__ModuleLoader__.load({
             }
             // Completion only publishes to its session. Never retain or call the
             // inputActions of the composer that happened to start the request.
-            taskStore.patch(sessionId, { result:{ text, origin:before, originRev, mount:mount.current,
-              projection:draftForModel(before, originOccurrences), attachments:JSON.stringify(attachmentIds),
-              unchanged:body.kind === 'unchanged' && (text === before || text === draftForModel(before, originOccurrences)),
+            const skipped = [body.imagesSkipped, body.filesSkipped, body.contextImagesSkipped]
+              .reduce((sum, count) => sum + (Number.isSafeInteger(count) && count > 0 ? count : 0), 0);
+            const projection = draftForModel(before, originOccurrences);
+            const suggestion = sanitizeForInsert(text, projection);
+            taskStore.patch(sessionId, { result:{ text:suggestion, origin:before, originRev, mount:mount.current,
+              preview, projection, attachments:attachmentKey,
+              focus: ['question','debug','build','analysis','writing'].includes(body.focus) ? body.focus : 'general',
+              evidence: skipped ? t('state.evidenceSkipped', { count:skipped }) : '',
+              unchanged:body.kind === 'unchanged' || !suggestion.trim() || suggestion === projection,
               reason:typeof body.reason === 'string' ? t('reason.' + body.reason) : '',
-              modeAdvice, skillAdvice }, contextAware:body.mode === 'context', restore:null });
+              modeAdvice, skillAdvice }, contextAware:body.mode === 'context', ...(!preview ? {restore:null} : {}) });
           } catch (error) {
             if (taskStore.ensure(sessionId).controller !== controller) return;
             if (controller.signal.aborted) {
@@ -1156,18 +1246,34 @@ window.__ModuleLoader__.load({
       }, [sessionId, emptyDraft, task.restore, task.result, task.controller, task.notice, task.failure, task.announce]);
 
       const result = task.result;
+      const preview = result?.preview && !busy && phase === 'plain' && draft === result.origin
+        && (result.mount !== mount.current || draftRev === result.originRev) && attachmentKey === result.attachments ? result : null;
+      const closePreview = apply => {
+        if (!preview || taskStore.ensure(sessionId).result !== preview || !taskStore.isActive(sessionId)) return;
+        // Re-enter the normal revision-checked consumer. Never fetch twice.
+        taskStore.patch(sessionId, { result:apply && !preview.unchanged ? {...preview, preview:false} : null });
+      };
+      useEffect(() => {
+        const dialog = previewRef.current;
+        if (!preview || !dialog || dialog.open) return;
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.open = true;
+        return () => { if (dialog.open) dialog.close?.(); };
+      }, [preview]);
       useEffect(() => {
         if (!result || taskStore.ensure(sessionId).result !== result || !taskStore.isActive(sessionId) || phase !== 'plain') return;
-        let matches = draft === result.origin && (result.mount !== mount.current || draftRev === result.originRev) && JSON.stringify(attachmentIds) === result.attachments;
+        let matches = draft === result.origin && (result.mount !== mount.current || draftRev === result.originRev) && attachmentKey === result.attachments;
         try { matches &&= draftForModel(draft, occurrences) === result.projection; } catch { matches = false; }
         const finish = changes => taskStore.patch(sessionId, { result:null, restore:null, ...changes });
         if (!matches) return finish({ announce:t('state.stale') });
+        if (result.preview) return;
         const advice = { modeAdvice:firstDraft ? result.modeAdvice : null, skillAdvice:result.skillAdvice };
-        if (result.unchanged) return finish({ notice:t('state.unchanged') + (result.reason ? ' ' + result.reason : ''), announce:null, restore:{ produced:draft, adviceRev:draftRev, ...advice } });
+        const notice = [result.reason, result.evidence].filter(Boolean).join(' ');
+        if (result.unchanged) return finish({ notice:notice || t('state.unchanged'), announce:null, restore:{ produced:draft, adviceRev:draftRev, ...advice } });
         const receipt = replaceDraft(result.text, draft, draftRev);
         if (!receipt.ok) return finish({ failure:t('state.refused') });
-        finish({ notice:result.reason || null, announce:null, restore:{ text:draft, produced:receipt.produced, inverse:receipt, pending:true, beforeRev:draftRev, ...advice } });
-      }, [sessionId, result, phase, draft, draftRev]);
+        finish({ notice:notice || null, announce:null, restore:{ text:draft, produced:receipt.produced, inverse:receipt, pending:true, beforeRev:draftRev, ...advice } });
+      }, [sessionId, result, phase, draft, draftRev, attachmentKey]);
 
       // Confirm the initial write before offering restore. Afterwards retain the
       // original snapshot across manual text edits; every restore uses a fresh CAS.
@@ -1201,7 +1307,7 @@ window.__ModuleLoader__.load({
               ? notice
               : t('label.idle');
       const title = contextAware && !busy ? t('label.contextAware', { base: baseTitle }) : baseTitle;
-      const status = announce !== null ? announce : title;
+      const status = announce !== null ? announce : (!busy && notice && !failure ? notice : title);
       const showContextMark = willUseContext && !busy && !canUndo;
 
 
@@ -1222,13 +1328,42 @@ window.__ModuleLoader__.load({
         'data-busy': busy,
         'data-state': mode,
         onMouseDown: (event) => event.preventDefault(),
-        onClick: busy ? () => run() : canUndo ? () => undo() : () => run(),
+        onClick: busy ? () => run() : canUndo ? () => undo() : e => run(e?.shiftKey === true),
+        onKeyDown: e => {
+          hideTip();
+          if (!busy && !canUndo && e.shiftKey && e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!e.repeat) run(true);
+          }
+        },
       },
       h('span', { className: 'dsh-pp_plane' },
         busy ? h(Icon, { size:16 }, h('rect',{x:6,y:6,width:12,height:12,rx:2,fill:'currentColor',stroke:'none'})) : canUndo ? h(UndoIcon, { size: 16 }) : failure !== null ? h(RetryIcon, { size: 16 }) : h(PilotIcon, { size: 16 }),
       ),
       ),
       h('span',{ref:tipRef,popover:'manual',className:'dsh-pp-tip',role:'tooltip','aria-hidden':'true'}),
+      preview ? h('dialog', {
+        ref:previewRef, className:'dsh-pp-preview', 'aria-label':t('preview.title'),
+        onCancel:e => { e.preventDefault(); closePreview(false); },
+        onKeyDown:e => e.stopPropagation(),
+      },
+        h('header',null, h(PilotIcon,{size:18}), h('strong',null,t('preview.title')), h('span',null,t('focus.' + preview.focus))),
+        h('div',{className:'dsh-pp-previewBody'},
+          h('div',{className:'dsh-pp-previewSource'},
+            h('small',null,t('preview.original'),' · ',t('preview.chars',{count:Array.from(preview.projection).length})),
+            h('p',null,preview.projection)),
+          preview.unchanged ? h('div',{role:'status'},preview.reason || t('state.unchanged'))
+            : h('div',{className:'dsh-pp-previewTarget'},
+              h('small',null,t('preview.suggestion'),' · ',t('preview.chars',{count:Array.from(preview.text).length})),
+              h('p',null,preview.text)),
+          preview.evidence ? h('small',null,preview.evidence) : null,
+          preview.modeAdvice && firstDraft ? h(ModeStatus,{...preview.modeAdvice,t}) : null,
+        ),
+        h('footer',null,
+          h('button',{type:'button',className:'dsh-pp-btn',onClick:()=>closePreview(false)},t('preview.keep')),
+          !preview.unchanged ? h('button',{type:'button',className:'dsh-pp-btn','data-variant':'primary',onClick:()=>closePreview(true)},t('preview.apply')) : null),
+      ) : null,
       restore?.inverse && !restore.pending && !busy && !canUndo ? h('button', {type:'button',className:'dsh-pp_skillCopy',...tipProps(t('tip.undo')),onClick:()=>{
         if (taskStore.ensure(sessionId).restore !== restore) return;
         const done=replaceDraft(restore.text,draft,draftRev,restore.inverse);
@@ -1241,12 +1376,13 @@ window.__ModuleLoader__.load({
         const skillAdvice = validRestore ? restore.skillAdvice : null;
         const visibleSkillAdvice = skillAdvice ?? {likely:[],possible:[]};
         const message = failure !== null ? failure : (notice !== null && !busy ? notice : null);
-        if (!advice && !visibleSkillAdvice.likely.length && !visibleSkillAdvice.possible.length && !failure) return null;
-        if (dismissed) return h('button',{type:'button',className:'dsh-pp_skillCopy',...tipProps(t('prefs.details')),onClick:()=>setDismissed(false)},'…');
-        return h('div',{className:'dsh-pp_results'},h('div', { className: 'dsh-pp_statusFrame', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : 'status' },
+        if (!advice && !visibleSkillAdvice.likely.length && !visibleSkillAdvice.possible.length && !failure && !(validRestore && message)) return null;
+        return h('div',{className:'dsh-pp_details'},
+          h('button',{type:'button',className:'dsh-pp_skillCopy',...tipProps(t('prefs.details')),'aria-expanded':!dismissed,onClick:()=>setDismissed(!dismissed)},'…'),
+          !dismissed && h('div', { ref:detailsRef, popover:'manual', className: 'dsh-pp_statusFrame', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : 'status' },
           h('button',{type:'button',className:'dsh-pp_panelClose','aria-label':t('prefs.dismiss'),title:t('prefs.dismiss'),onClick:()=>setDismissed(true)},'\u00D7'),
           advice !== null ? h(ModeStatus, { mode: advice.mode, reason: advice.reason, t }) : null,
-          validRestore ? ((visibleSkillAdvice.likely.length || visibleSkillAdvice.possible.length) ? h(SkillStatus, { skillAdvice:visibleSkillAdvice, t }) : h('span',{className:'dsh-pp_empty'},t('skill.empty'))) : null,
+          validRestore && (visibleSkillAdvice.likely.length || visibleSkillAdvice.possible.length) ? h(SkillStatus, { skillAdvice:visibleSkillAdvice, t }) : null,
           message !== null ? h('span', { className: 'dsh-pp_notice', 'data-tone': failure !== null ? 'error' : 'info', role: failure !== null ? 'alert' : undefined, title: message }, message) : null,
         ));
       })(),
@@ -1615,11 +1751,9 @@ window.__ModuleLoader__.load({
 
     return {
       name: 'dsh-prompt-pilot',
-      // Only the picker needs remote.models; slots and locale are
-      // the mounting surfaces. shortcuts is deliberately absent from this list:
-      // Cordis activates a plugin only when every injected service exists, and
-      // a missing keyboard bridge must not take the composer button down with it.
-      inject: ['slots', 'locale', 'remote', 'remote.models'],
+      // The picker can use the host route when the models bridge is absent.
+      // Neither a missing catalog nor a missing keyboard service blocks editing.
+      inject: ['slots', 'locale'],
       apply(ctx) {
         ctx.effect(installStyles, 'dsh-prompt-pilot: styles');
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH_DICT, en: EN_DICT }), 'dsh-prompt-pilot: dictionaries');
@@ -1634,7 +1768,7 @@ window.__ModuleLoader__.load({
         );
 
         const t = ctx.locale.bind(NS);
-        const getModelsRemote = () => ctx.remote.models;
+        const getModelsRemote = () => ctx.get?.('remote:models') ?? ctx.remote?.models;
         const getShortcuts = () => (typeof ctx.get === 'function' ? ctx.get('shortcuts') : ctx.shortcuts);
         // One stable component identity: a per-render wrapper would remount the
         // section on every parent render and reset its hook state.
@@ -1673,7 +1807,8 @@ window.__ModuleLoader__.load({
                   'web:windows': { code: 'KeyE', modifiers: ['primary', 'alt'] },
                   'web:macos': { code: 'KeyE', modifiers: ['primary', 'alt'] },
                 },
-                resolve: () => ({ status: 'handled', run: runCommand }),
+                resolve: () => taskStore.shortcutAllowed() && taskStore.activeTrigger()
+                  ? { status: 'handled', run: runCommand } : { status: 'pass' },
                 run: runCommand,
                 regions: ['page', 'editable', 'terminal'],
                 modals: [],

@@ -1,5 +1,22 @@
 # 变更记录 · Changelog
 
+## 2.3.0
+
+**中文**
+
+- 适配 DSH 0.4.0-rc.1，保留 0.3 兼容范围。更新会话模型读取、图片引用和首条消息的模式建议。
+- 新增 WorkBuddy 风格的智能改写。按住 Shift 点击笔尖可先比较原稿与建议稿，确认后再替换。已保存的改写偏好不变。
+- 区分用户提问和模型追问，按排错、开发、写作、分析等场景组织提示词。检测到关键限制、数值或字面引用丢失时保留原稿。
+- 支持连续中文的历史匹配，排除宿主插入的技能说明和通知。非文本文件仅使用文件名，关闭快捷键后不再拦截按键。
+- 设置保存期间可以继续调整。四种附件数量均支持多位数，文件名不再限制为八个。
+
+**English**
+
+- Support DSH 0.4.0-rc.1 alongside 0.3, including current model selection, image references and mode suggestions.
+- Shift + click the nib to preview a task-aware rewrite without changing the saved style. Confirm once to apply or keep the original.
+- Preserve questions and check literal references and constraints. Match Chinese context and exclude host-injected instructions.
+- Treat binary documents as names only. Let disabled shortcuts pass through and support rapid settings edits and multi-digit counts.
+
 ## 2.2.3
 
 **中文**

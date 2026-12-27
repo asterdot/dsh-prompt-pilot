@@ -23,7 +23,9 @@ test('resolveConfig clamps extremes and keeps defaults', () => {
   assert.equal(config.historyTokenBudget, 6000);
   assert.equal(config.historyMaxMessages, 24);
   assert.equal(config.historyMessageChars, 4000);
-  assert.equal(config.ruleSet, 'legacy');
+  assert.equal(config.ruleSet, 'workbuddy');
+  assert.equal(resolveConfig({ruleSet: 'legacy'}).ruleSet, 'legacy');
+  assert.equal(resolveConfig({ruleSet: {get: () => 'intent-first'}}).ruleSet, 'intent-first');
   assert.equal(config.referenceFiles, false);
   assert.equal(config.referenceContext, true);
   assert.equal(config.contextEnabled, true);
@@ -39,7 +41,7 @@ test('resolveConfig clamps extremes and keeps defaults', () => {
   const wild = resolveConfig({ maxDraftChars: 10 ** 9, maxOutputTokens: -5, ruleSet: 'nope', timeoutMs: 10 ** 9 });
   assert.equal(wild.maxDraftChars, 200000);
   assert.equal(wild.maxOutputTokens, 2000);
-  assert.equal(wild.ruleSet, 'legacy');
+  assert.equal(wild.ruleSet, 'workbuddy');
   assert.equal(wild.timeoutMs, 600000);
 });
 

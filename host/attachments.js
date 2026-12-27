@@ -2,6 +2,8 @@
 // draft, converted into model-call evidence under hard size caps. Every failure
 // is a counted skip, never a failed enhancement.
 
+import { EnhanceFailure } from './config.js';
+
 /** Published composer file policy; the client mirrors it as a fallback. */
 export const ATTACHMENT_FILE_POLICY = Object.freeze({
   maxFileBytes: 5 * 1024 * 1024,
@@ -28,7 +30,7 @@ export function readAttachmentImageLimits(imageLimits) {
 
 /** Strip path components and characters that would confuse the model. */
 export function safeAttachmentName(name) {
-  const value = String(name ?? '').replace(/[\\/\r\n]+/gu, ' ').trim();
+  const value = String(name ?? '').split(/[\\/]/u).pop().replace(/\p{Cc}/gu, '').trim();
   if (value.length === 0) return 'attachment';
   return value.length > 80 ? value.slice(-80) : value;
 }
@@ -60,13 +62,14 @@ export async function admitComposerImage(scope, image, remainingBytes, imageLimi
   const name = safeAttachmentName(image.name ?? 'image');
   const mediaType = typeof image.mediaType === 'string' && image.mediaType.length > 0 ? image.mediaType : 'image/png';
   const ref = await attachments.saveImage({ data: new Uint8Array(bytes), mediaType, name }, signal);
-  const request = await attachments.readImageRequest(ref, { width: 1024, height: 1024, maxBytes: 1024 * 1024 });
-  return { part: request, sourceBytes: bytes.length };
+  // Request image variants are adapter-owned. The LLM service expects a
+  // content block containing the durable reference, not decoded image bytes.
+  return { part: { type: 'image', attachment: ref }, sourceBytes: bytes.length };
 }
 
 /**
- * Admit one composer file, either as a bounded text preview or as a saved
- * attachment part.
+ * Admit a bounded text preview. DSH projects native file blocks to a local
+ * path, which would disclose storage details without conveying file content.
  * @throws EnhanceFailure with a FILE_* code when the file cannot be used.
  */
 export async function admitComposerFile(scope, file, policy, signal) {
@@ -80,19 +83,5 @@ export async function admitComposerFile(scope, file, policy, signal) {
       sourceBytes: file.textPreview.length,
     };
   }
-  const maxBytes = policy.maxFileBytes;
-  if (typeof file?.data !== 'string' || file.data.length > 4 * Math.ceil(maxBytes / 3)) {
-    throw new EnhanceFailure('FILE_TOO_LARGE', '附件超过 5 MiB，已跳过。');
-  }
-  const bytes = Buffer.from(file.data, 'base64');
-  if (bytes.length > maxBytes) {
-    throw new EnhanceFailure('FILE_TOO_LARGE', '附件超过 5 MiB，已跳过。');
-  }
-  const attachments = scope.get('attachments');
-  if (attachments === undefined || typeof attachments.saveFile !== 'function') {
-    throw new EnhanceFailure('FILE_UNAVAILABLE', '当前环境不支持读取附件内容。');
-  }
-  const mediaType = typeof file.mediaType === 'string' && file.mediaType.length > 0 ? file.mediaType : 'application/octet-stream';
-  const ref = await attachments.saveFile({ data: new Uint8Array(bytes), mediaType, name }, signal);
-  return { part: ref, sourceBytes: bytes.length };
+  throw new EnhanceFailure('FILE_UNAVAILABLE', '只能参考此附件的文件名。');
 }

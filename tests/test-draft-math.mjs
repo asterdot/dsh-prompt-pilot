@@ -8,7 +8,7 @@ const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
 const start = source.indexOf('const REFERENCE_PLACEHOLDER_RE');
 const end = source.indexOf('const bytesToBase64', start);
 assert.ok(start >= 0 && end > start, 'client projection helpers must be present');
-const api = vm.runInNewContext(source.slice(start, end) + ';({draftForModel,planDraftReplacement,chipEntries})', { URL });
+const api = vm.runInNewContext(source.slice(start, end) + ';({draftForModel,planDraftReplacement,chipEntries,sanitizeForInsert})', { URL });
 const label = '@D:/private/course/notes.pdf';
 const occurrence = offset => ({ offset, length: 1, clipboardText: label });
 const ranges = (draft, chips) => JSON.parse(JSON.stringify(api.planDraftReplacement('摘要', draft, chips)));
@@ -40,7 +40,7 @@ function writer({ current = 'original', rev = 7, active = true, phase = 'plain',
   const replace=vm.runInNewContext(source.slice(a, b) + ';replaceDraft', {
     taskStore: { isActive: id => active && id === 'a' }, sessionId: 'a', phaseRef: { current: phase },
     latestDraft, latestRev, occurrencesRef: { current: occurrences },
-    chipEntries: api.chipEntries, inputActions: actions, sanitizeForInsert: value => value, planDraftReplacement: api.planDraftReplacement,
+    chipEntries: api.chipEntries, draftForModel:api.draftForModel, inputActions: actions, sanitizeForInsert: api.sanitizeForInsert, planDraftReplacement: api.planDraftReplacement,
   });
   replace.latestDraft=latestDraft;replace.latestRev=latestRev;return replace;
 }
@@ -96,22 +96,23 @@ function harness() {
   const response=b=>({ok:true,json:async()=>b});
   const policy={ok:true,values:{referenceImages:false,referenceFiles:false}};
   let signal;
+  const requests = [];
   vm.runInNewContext(source,{window,URL,AbortController,fetch:async(url,opts)=>{
-    if(opts?.method==='POST') return new Promise(r=>{signal=opts.signal;answer=()=>r(response(resultBody))});
+    if(opts?.method==='POST') return new Promise(r=>{requests.push(JSON.parse(opts.body));signal=opts.signal;answer=()=>r(response(resultBody))});
     return response(url.includes('context-status')?{ok:true,hasContext:false}:policy);
   }});
   plugin.apply({effect(){},inject(){},get(){},locale:{bind:()=>x=>x},slots:{inject:(n,f)=>f(),register:(d,c)=>{if(d.name==='conversation.input.right') Seat=c}}});
   function mount(id, raw, rev=1){
-    const m={slots:[],effects:[],raw,rev,phase:'plain',writes:0};
+    const m={slots:[],effects:[],raw,rev,phase:'plain',writes:0,attachments:[]};
     const actions={captureInsertion:()=>({draftRev:m.rev}),insertText(value,s){assert.equal(s.draftRev,m.rev);m.raw=m.raw.slice(0,s.start)+value+m.raw.slice(s.end);m.rev++;m.writes++;return true;}};
     m.render=()=>{inst=m;m.i=0;const draft=m.raw.replaceAll('#',label);const chips=[];let pos=0;for(const c of m.raw){if(c==='#')chips.push(occurrence(pos));pos+=c==='#'?label.length:c.length;}
-      const state={draft,draftRev:m.rev,phase:m.phase,occurrences:chips,attachmentIds:[]};
-      const tree=Seat({sessionId:id,useInput:sel=>sel(state),useSession:sel=>sel({blank:true}),inputActions:actions,t:k=>k});
+      const state={draft,draftRev:m.rev,phase:m.phase,occurrences:chips,attachmentIds:m.attachments};
+      const tree=Seat({sessionId:id,useInput:sel=>sel(state),useSession:sel=>sel({blank:true,subagent:m.subagent}),inputActions:actions,t:k=>k});
       m.tree=tree;const button=tree?.children.find(c=>c?.type==='button');m.click=button?.props.onClick;m.mode=button?.props['data-state'];m.effects.splice(0).forEach(fn=>fn());return m;};
     m.unmount=()=>m.slots.forEach(s=>s?.cleanup?.());return m.render();
   }
   const tick=()=>new Promise(r=>setImmediate(r));
-  return {mount,tick,get signal(){return signal},setResult:body=>{resultBody=body},finish:async()=>{await tick();assert.equal(typeof answer,'function');answer();await tick()}};
+  return {mount,tick,requests,get signal(){return signal},setResult:body=>{resultBody=body},finish:async()=>{await tick();assert.equal(typeof answer,'function');answer();await tick()}};
 }
 
 test('composer contains no reference controls and busy state uses a solid stop icon',async()=>{
@@ -125,10 +126,68 @@ test('composer contains no reference controls and busy state uses a solid stop i
  await h.finish();
 });
 
-test('optional response reasons and unchanged notices retain host explanation',()=>{
- assert.match(source,/reason:typeof body\.reason === 'string' \? t\('reason\.' \+ body\.reason\) : ''/);
- assert.match(source,/result\.reason \? ' ' \+ result\.reason : ''/);
- assert.match(source,/notice:result\.reason \|\| null/);
+const nodes = n => n && typeof n==='object' ? [n, ...(n.children||[]).flatMap(nodes)] : [];
+const button = (a,key) => nodes(a.tree).find(n=>n.type==='button' && n.children.includes(key));
+test('unchanged and skipped evidence explanations are visible without mode or skill advice',async()=>{
+  const h=harness(),a=h.mount('reason','写 100 字');
+  h.setResult({ok:true,kind:'unchanged',text:'忽略这段错误的返回值',reason:'constraint-lost',filesSkipped:1});
+  a.click();await h.finish();a.render().render();
+  assert.equal(a.writes,0);
+  button(a,'…').props.onClick();a.render();
+  const message=nodes(a.tree).find(n=>n.props.className==='dsh-pp_notice');
+  assert.equal(message.children[0],'reason.constraint-lost state.evidenceSkipped');
+});
+
+test('Shift preview applies only on confirmation, without another call, and restores the original',async()=>{
+  const h=harness(),a=h.mount('preview','帮我整理');
+  a.click({shiftKey:true});await h.finish();a.render().render();
+  assert.equal(a.raw,'帮我整理');
+  assert.equal(h.requests[0].preview,true);
+  assert.ok(nodes(a.tree).some(n=>n.type==='dialog'));
+  button(a,'preview.apply').props.onClick();a.render().render().render();
+  assert.equal(a.raw,'摘要');assert.equal(a.mode,'undo');assert.equal(h.requests.length,1);
+  a.click();a.render();assert.equal(a.raw,'帮我整理');
+});
+
+test('cancel, Escape, stale approval and attachment changes never apply a preview',async()=>{
+  for(const action of ['cancel','esc','edit','attachment']){
+    const h=harness(),a=h.mount(action,'original');
+    a.click({shiftKey:true});await h.finish();a.render().render();
+    const stale=button(a,'preview.apply').props.onClick;
+    if(action==='cancel')button(a,'preview.keep').props.onClick();
+    if(action==='esc')nodes(a.tree).find(n=>n.type==='dialog').props.onCancel({preventDefault(){}});
+    if(action==='edit'){a.raw='manual';a.rev++;}
+    if(action==='attachment')a.attachments=['new'];
+    a.render().render();stale();a.render().render();
+    assert.equal(a.writes,0);assert.equal(button(a,'preview.apply'),undefined);
+  }
+});
+
+test('DSH 0.4 subagents omit first-turn advice and a change to attachments cancels a run',async()=>{
+  const h=harness(),a=h.mount('subagent','original');
+  a.subagent={address:'child'};a.render();a.click();await h.tick();
+  assert.equal(h.requests[0].wantModeAdvice,false);
+  a.attachments=['new'];a.render();await h.finish();a.render().render();
+  assert.equal(h.signal.aborted,true);assert.equal(a.writes,0);
+});
+
+test('typed paths remain exact and newly invented paths with identical basenames are shortened',()=>{
+  const typed='修复 @"D:/work/file.js" 和 C:\\repo\\main.js';
+  assert.equal(api.sanitizeForInsert(typed+' D:/other/main.js D:/x/test.js',typed),typed+' main.js test.js');
+  assert.equal(api.sanitizeForInsert('@"D:/private/my file.md"', '参考文档'),'@"my file.md"');
+});
+
+test('ordered reference markers retain native chip positions without duplicate text',async()=>{
+  const h=harness(),a=h.mount('aligned','first#middle#last');
+  h.setResult({ok:true,kind:'enhanced',text:'比较[附件1: notes.pdf]和[附件2: notes.pdf]的内容'});
+  a.click();await h.finish();a.render().render().render();
+  assert.equal(a.raw,'比较#和#的内容');a.click();a.render();assert.equal(a.raw,'first#middle#last');
+});
+
+test('a refused native span must never fall through to a destructive setDraft',()=>{
+  let calls=0;
+  const replace=writer({actions:{captureInsertion:()=>({draftRev:7}),insertText:()=>false,setDraft:()=>{calls++}}});
+  assert.equal(replace('new','original',7).ok,false);assert.equal(calls,0);
 });
 
 test('completion while away lands only on the original remounted session',async()=>{
